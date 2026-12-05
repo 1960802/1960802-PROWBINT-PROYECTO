@@ -732,7 +732,7 @@
     };  }
 
   function pintarComentariosReales(comentarios) {
-    var lista = document.getElementById('listaComentarios');
+    comentarios = (comentarios || []).filter(function (c) { return !Number(c.eliminado); });var lista = document.getElementById('listaComentarios');
     if (!lista) return;
     lista.innerHTML = comentarios.length ? comentarios.map(function (c) {
       var texto = c.eliminado ? (c.leyenda_sustituta || 'Comentario retirado por moderacion') : c.comentario;
