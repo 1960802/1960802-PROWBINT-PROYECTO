@@ -387,53 +387,99 @@
   // Modulos por pagina
   // ==================================================================
 
-  // ---------- Dashboard del estudiante ----------
+  // ---------- Dashboard del estudiante (respeta el diseno original) ----------
   async function initDashboard() {
-    var res = await Promise.all([Api.categorias(), Api.cursos({ limite: 100 })]);
-    S.cats = (res[0].data.categorias) || [];
-    S.cursos = (res[1].data.cursos) || [];
+    var res = await Promise.all([Api.cursos({ limite: 100 }), Api.perfil(), Api.kardex(), Api.favoritos()]);
+    var cursos = (res[0].data && res[0].data.cursos) || [];
+    var u = (res[1].data && res[1].data.usuario) || {};
+    var kardex = (res[2].data && res[2].data.kardex) || [];
+    var favs = ((res[3].data && res[3].data.cursos) || []).map(function (c) { return Number(c.id); });
+    S.cursos = cursos;
 
-    var catOpts = '<option value="">Todas las categorias</option>' + S.cats.map(function (c) {
-      return '<option value="' + c.id + '">' + esc(c.nombre) + '</option>';
-    }).join('');
+    var nombre = document.getElementById('nombreUsuario');
+    if (nombre) nombre.textContent = (u.nombre + ' ' + (u.apellido || '')).trim() || u.email || '';
+    var email = document.getElementById('emailUsuario');
+    if (email) email.textContent = u.email || '';
+    var av = document.getElementById('avatarUsuario');
+    if (av && u.foto_perfil) av.src = avatar(u.foto_perfil);
+    var ins = document.getElementById('totalInscritos');
+    if (ins) ins.textContent = kardex.length;
+    var ter = document.getElementById('totalTerminados');
+    if (ter) ter.textContent = kardex.filter(function (k) { return Number(k.progreso) >= 100; }).length;
 
-    var body =
-      '<div class="wa-card wa-card-pad mb-4">' +
-        '<form id="waFiltroCursos" class="form-row align-items-end">' +
-          '<div class="col-12 col-md-4 mb-2"><label class="small font-weight-bold mb-1">Buscar</label>' +
-            '<input name="q" class="form-control" placeholder="Curso, maestro o categoria"></div>' +
-          '<div class="col-6 col-md-3 mb-2"><label class="small font-weight-bold mb-1">Categoria</label>' +
-            '<select name="categoria_id" class="form-control">' + catOpts + '</select></div>' +
-          '<div class="col-3 col-md-2 mb-2"><label class="small font-weight-bold mb-1">Precio min</label>' +
-            '<input name="precio_min" type="number" min="0" step="0.01" class="form-control"></div>' +
-          '<div class="col-3 col-md-2 mb-2"><label class="small font-weight-bold mb-1">Precio max</label>' +
-            '<input name="precio_max" type="number" min="0" step="0.01" class="form-control"></div>' +
-          '<div class="col-12 col-md-1 mb-2"><button class="btn btn-primary btn-block" type="submit"><i class="fas fa-search"></i></button></div>' +
-        '</form>' +
-      '</div>' +
-      '<div class="d-flex justify-content-between align-items-center mb-2">' +
-        '<h5 class="font-weight-bold mb-0 text-dark">Cursos disponibles</h5>' +
-        '<span class="wa-muted small" id="waCount"></span>' +
-      '</div>' +
-      '<div class="row" id="waGrid"></div>';
+    pintarCatalogo(cursos, { favoritos: favs });
+  }
+  initDashboard.preservaDiseno = true;
 
-    shell('Hola, ' + esc(S.user.nombre), 'Explora los cursos y continua aprendiendo.', body,
-      '<a href="busqueda.html" class="btn btn-outline-primary wa-pill mr-2"><i class="fas fa-sliders-h mr-1"></i>Busqueda avanzada</a>' +
-      '<a href="kardex.html" class="btn btn-success wa-pill"><i class="fas fa-graduation-cap mr-1"></i>Mi kardex</a>');
+  // ---------- Utilidades para llenar los disenos originales ----------
+  function pintarCatalogo(cursos, opciones) {
+    var op = opciones || {};
+    var cont = document.getElementById(op.contenedorId || 'contenedorCursos');
+    if (!cont) return;
+    var vacio = document.getElementById(op.vacioId || 'sinCursosCategoria');
 
-    renderCourseGrid(S.cursos);
+    Array.prototype.slice.call(cont.querySelectorAll('.course-item')).forEach(function (el) { el.remove(); });
 
-    q('#waFiltroCursos').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var f = new FormData(e.target);
-      var filtros = {};
-      f.forEach(function (v, k) { if (v !== '') filtros[k] = v; });
-      filtros.limite = 100;
-      Api.cursos(filtros).then(function (r) {
-        S.cursos = r.data.cursos || [];
-        renderCourseGrid(S.cursos);
-      }).catch(apiError);
+    cursos.forEach(function (c, i) {
+      var card = document.createElement('div');
+      card.className = 'card border-0 shadow-sm p-3 mb-3 course-card-horizontal course-item';
+      card.setAttribute('data-categoria', categoriaVisible(c.categoria));
+      card.innerHTML = tarjetaCursoHorizontal(c, i, op);
+      cont.insertBefore(card, vacio);
     });
+
+    var barra = document.querySelector(op.barraSelector || '.categories-bar');
+    if (barra) {
+      var existentes = Array.prototype.map.call(
+        barra.querySelectorAll('button.btn-categoria'),
+        function (b) { return b.textContent.trim(); }
+      );
+      cursos.forEach(function (c) {
+        var nombre = categoriaVisible(c.categoria);
+        if (existentes.indexOf(nombre) !== -1) return;
+        existentes.push(nombre);
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-categoria btn-light border mr-2';
+        b.textContent = nombre;
+        b.setAttribute('onclick', "filtrarCategoria('" + nombre.replace(/'/g, "\\'") + "', this)");
+        barra.appendChild(b);
+      });
+    }
+
+    if (!cursos.length && vacio) vacio.classList.remove('d-none');
+  }
+
+  function tarjetaCursoHorizontal(c, i, op) {
+    var avg = Number(c.calificacion_promedio) || 0;
+    var badge = BADGES_CATEGORIA[i % BADGES_CATEGORIA.length];
+    var imagen = op.imagen ? op.imagen(c) : (c.imagen || 'curso.png');
+    var titulo = op.titulo ? op.titulo(c) : (c.nombre_maestro || 'Instructor');
+    var subtitulo = op.subtitulo ? op.subtitulo(c) : (c.titulo || '');
+    var enlace = op.enlace ? op.enlace(c) : ('detalleCurso.html?id=' + c.id);
+    var fav = op.favoritos && op.favoritos.indexOf(Number(c.id)) !== -1;
+
+    return '<div class="d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">' +
+      '<div class="d-flex align-items-center mb-2 mb-sm-0">' +
+        '<img src="' + esc(imagen) + '" class="course-teacher-img mr-3" alt="' + esc(titulo) + '" onerror="this.src=\'WhiteArt.png\'">' +
+        '<div>' +
+          '<span class="badge ' + badge + ' px-2 py-1 mb-1 font-weight-bold" style="font-size: 0.65rem;">' + esc(String(categoriaVisible(c.categoria)).toUpperCase()) + '</span>' +
+          '<h5 class="mb-0 font-weight-bold" style="color: #2563eb; font-size: 1rem;">' + esc(titulo) + '</h5>' +
+          '<small class="text-muted font-weight-bold">' + esc(subtitulo) + '</small>' +
+        '</div>' +
+      '</div>' +
+      '<div class="d-flex align-items-center justify-content-between w-100 w-sm-auto mt-2 mt-sm-0">' +
+        '<div class="badge badge-warning px-2 py-1 mr-3 text-dark font-weight-bold" style="font-size: 0.8rem;">' +
+          '<i class="fas fa-star text-warning mr-1"></i> ' + (avg ? avg.toFixed(1) : 'Nuevo') +
+        '</div>' +
+        '<div class="d-flex align-items-center">' +
+          '<a href="' + esc(enlace) + '" class="btn btn-sm btn-primary rounded-pill px-4 mr-2" style="min-height: auto; font-size: 0.8rem;">Info</a>' +
+          '<button class="btn-favorito-img' + (fav ? ' active-fav' : '') + '" onclick="WA.favCurso(' + c.id + ', this)" title="Marcar como favorito">' +
+            '<img src="favorito.png" alt="Favorito">' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
   }
 
   // ---------- Dashboard del instructor (respeta el diseno original) ----------
@@ -722,66 +768,120 @@
     });
   }
 
-  // ---------- Perfil del estudiante ----------
+  // ---------- Perfil del estudiante (respeta el diseno original) ----------
+  function setText(id, valor) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = valor;
+  }
+
   async function initPerfil() {
-    var r = await Api.resumenPerfil();
-    var d = r.data;
-    var u = d.usuario || {};
-    var completados = d.completados || [];
-    var likes = d.likes || [];
-    var misComentarios = d.comentarios || [];
-    var compras = d.compras || [];
+    var res = await Promise.all([Api.perfil(), Api.perfilCompletados(), Api.perfilLikes(), Api.perfilComentarios()]);
+    var u = (res[0].data && res[0].data.usuario) || {};
+    var completados = (res[1].data && res[1].data.cursos) || [];
+    var likes = (res[2].data && res[2].data.cursos) || [];
+    var comentarios = (res[3].data && res[3].data.comentarios) || [];
 
-    var body =
-      '<div class="wa-card wa-card-pad mb-4 text-center">' +
-        '<img src="' + esc(avatar(u.foto_perfil)) + '" class="rounded-circle mb-3" style="width:120px;height:120px;object-fit:cover;border:4px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.12)" onerror="this.src=\'anne.jpg\'">' +
-        '<h3 class="font-weight-bold mb-1">' + esc(u.nombre + ' ' + u.apellido) + '</h3>' +
-        '<p class="text-muted mb-2">' + esc(val(u.rol, 'estudiante')) + ' · ' + esc(val(u.email)) + '</p>' +
-        '<p class="mb-3">' + esc(val(u.biografia, 'Sin biografia registrada.')) + '</p>' +
-        '<a href="EditarPerfil.html" class="btn btn-primary wa-pill"><i class="fas fa-user-edit mr-1"></i>Editar perfil</a>' +
-      '</div>' +
-      '<div class="row">' +
-        '<div class="col-12 col-lg-6 mb-4"><div class="wa-card wa-card-pad h-100">' +
-          '<h5 class="font-weight-bold mb-3"><i class="fas fa-graduation-cap text-success mr-2"></i>Cursos completados y diplomas</h5>' +
-          (completados.length ? completados.map(function (c) {
-            return '<div class="border-bottom py-2 d-flex justify-content-between align-items-center">' +
-              '<div><strong>' + esc(c.curso) + '</strong><div class="small text-muted">' + esc(c.nombre_maestro) + ' · ' + esc(c.fecha_terminacion_fmt || fecha(c.fecha_terminacion)) + '</div>' +
-              '<div class="small text-muted">Codigo: ' + esc(val(c.codigo_certificado)) + '</div></div>' +
-              '<button class="btn btn-sm btn-success wa-pill" onclick="WA.diploma(' + c.id_curso + ')"><i class="fas fa-award mr-1"></i>Diploma</button>' +
-            '</div>';
-          }).join('') : '<p class="text-muted mb-0">Aun no has completado cursos al 100%.</p>') +
-        '</div></div>' +
-        '<div class="col-12 col-lg-6 mb-4"><div class="wa-card wa-card-pad h-100">' +
-          '<h5 class="font-weight-bold mb-3"><i class="fas fa-heart text-danger mr-2"></i>Cursos que me gustan</h5>' +
-          (likes.length ? likes.map(function (c) {
-            return '<div class="border-bottom py-2 d-flex justify-content-between align-items-center">' +
-              '<div><strong>' + esc(c.titulo) + '</strong><div class="small text-muted">' + esc(c.nombre_maestro) + ' · ' + esc(c.costo_total_fmt || money(c.costo_total)) + '</div></div>' +
-              '<a class="btn btn-sm btn-outline-primary wa-pill" href="' + detalleHref(c.id) + '">Ver</a></div>';
-          }).join('') : '<p class="text-muted mb-0">Todavia no has marcado cursos como favoritos.</p>') +
-        '</div></div>' +
-      '</div>' +
-      '<div class="row">' +
-        '<div class="col-12 col-lg-7 mb-4"><div class="wa-card wa-card-pad">' +
-          '<h5 class="font-weight-bold mb-3"><i class="fas fa-comments text-primary mr-2"></i>Comentarios que he dejado</h5>' +
-          (misComentarios.length ? misComentarios.map(function (cm) {
-            return '<div class="border-bottom py-2"><div class="d-flex justify-content-between"><strong>' + esc(cm.curso) + '</strong><span class="wa-star">' + stars(cm.calificacion) + '</span></div>' +
-              '<div class="small text-muted">' + esc(cm.maestro) + ' · ' + esc(cm.fecha_creacion_fmt || fecha(cm.fecha_creacion)) + '</div>' +
-              '<p class="mb-0' + (Number(cm.eliminado) === 1 ? ' font-italic text-muted' : '') + '">' + esc(cm.comentario) + '</p></div>';
-          }).join('') : '<p class="text-muted mb-0">No has dejado comentarios.</p>') +
-        '</div></div>' +
-        '<div class="col-12 col-lg-5 mb-4"><div class="wa-card wa-card-pad">' +
-          '<h5 class="font-weight-bold mb-3"><i class="fas fa-receipt text-success mr-2"></i>Mis compras</h5>' +
-          (compras.length ? compras.map(function (co) {
-            return '<div class="border-bottom py-2"><strong>' + esc(co.curso) + '</strong>' +
-              '<div class="small text-muted">' + esc(co.fecha_creacion_fmt || fecha(co.fecha_creacion)) + ' · ' + esc(co.metodo_pago) + ' · ' + esc(co.estado) + '</div>' +
-              '<div class="small">' + esc(co.monto_fmt || money(co.monto)) + '</div></div>';
-          }).join('') : '<p class="text-muted mb-0">Aun no has realizado compras.</p>') +
-        '</div></div>' +
-      '</div>';
+    // Encabezado del perfil.
+    var nombre = (u.nombre + ' ' + (u.apellido || '')).trim();
+    setText('nombreUsuario', nombre || 'Usuario');
+    setText('nombreCompleto', u.rol ? u.rol.charAt(0).toUpperCase() + u.rol.slice(1) : '');
+    setText('biografiaUsuario', u.biografia || 'Sin descripcion por el momento.');
+    setText('emailUsuario', u.email || '');
 
-    shell('Mi perfil', 'Datos personales, diplomas, favoritos y actividad.', body,
-      '<a href="kardex.html" class="btn btn-outline-primary wa-pill mr-2">Kardex</a>' +
-      '<a href="mensajes.html" class="btn btn-outline-primary wa-pill">Mensajes</a>');
+    var av = document.getElementById('avatarPerfil');
+    if (av && u.foto_perfil) av.style.backgroundImage = "url('" + avatar(u.foto_perfil) + "')";
+
+    // 1) Mis Diplomas y Cursos: solo cursos ya completados.
+    var publicaciones = document.getElementById('seccionPublicaciones');
+    if (publicaciones) {
+      var fila = publicaciones.querySelector('.row');
+      if (fila) {
+        fila.innerHTML = completados.length ? completados.map(function (c) {
+          return '<div class="col-12 col-sm-6 mb-3">' +
+            '<div class="diploma-card shadow-sm">' +
+              '<div class="diploma-icon"><i class="fas fa-certificate"></i></div>' +
+              '<h6 class="font-weight-bold text-dark mb-1">' + esc(c.curso) + '</h6>' +
+              '<small class="text-muted d-block mb-2">Impartido por ' + esc(c.nombre_maestro || 'Instructor') + '</small>' +
+              '<span class="badge badge-success px-3 py-1 mb-3">Completado 100%</span>' +
+              '<div><a href="detalleCurso.html?id=' + c.id_curso + '" class="btn btn-sm btn-primary rounded-pill px-4">Ver Curso</a></div>' +
+            '</div>' +
+          '</div>';
+        }).join('') : '<div class="col-12"><p class="text-muted mb-0">Aun no has completado ningun curso.</p></div>';
+      }
+    }
+
+    // 2) Secciones de Me gusta y Comentarios (se crean junto a la original).
+    asegurarSeccionPerfil('seccionMegusta', 'Cursos que me gustan', 'fas fa-heart');
+    asegurarSeccionPerfil('seccionSiguiendo', 'Comentarios que he dejado', 'fas fa-comment-alt');
+
+    var contLikes = document.getElementById('seccionMegustaContenido');
+    if (contLikes) {
+      contLikes.innerHTML = likes.length ? likes.map(function (c) {
+        return '<div class="col-12 col-sm-6 mb-3">' +
+          '<div class="diploma-card shadow-sm">' +
+            '<div class="diploma-icon" style="color:#e0245e;"><i class="fas fa-heart"></i></div>' +
+            '<h6 class="font-weight-bold text-dark mb-1">' + esc(c.titulo) + '</h6>' +
+            '<small class="text-muted d-block mb-2">' + esc(c.nombre_maestro || 'Instructor') + '</small>' +
+            '<span class="badge badge-danger px-3 py-1 mb-3">Me gusta</span>' +
+            '<div><a href="detalleCurso.html?id=' + c.id + '" class="btn btn-sm btn-primary rounded-pill px-4">Ver Curso</a></div>' +
+          '</div>' +
+        '</div>';
+      }).join('') : '<div class="col-12"><p class="text-muted mb-0">Todavia no has marcado cursos.</p></div>';
+    }
+
+    var contCom = document.getElementById('seccionSiguiendoContenido');
+    if (contCom) {
+      contCom.innerHTML = comentarios.length ? comentarios.map(function (c) {
+        var texto = c.eliminado
+          ? (c.leyenda_sustituta || 'Comentario retirado por moderacion')
+          : c.comentario;
+        return '<div class="col-12 mb-3">' +
+          '<div class="diploma-card shadow-sm text-left">' +
+            '<div class="d-flex justify-content-between align-items-start flex-wrap mb-1">' +
+              '<h6 class="font-weight-bold text-dark mb-1">' + esc(c.curso) + '</h6>' +
+              '<span class="badge badge-warning text-dark px-2 py-1">' + estrellas(c.calificacion) + '</span>' +
+            '</div>' +
+            '<small class="text-muted d-block mb-2">' + esc(c.fecha_creacion_fmt || '') + (c.maestro ? ' · ' + esc(c.maestro) : '') + '</small>' +
+            '<p class="mb-0 ' + (c.eliminado ? 'font-italic text-muted' : 'text-dark') + '">' + esc(texto) + '</p>' +
+          '</div>' +
+        '</div>';
+      }).join('') : '<div class="col-12"><p class="text-muted mb-0">Todavia no has comentado cursos.</p></div>';
+    }
+
+    // 3) Pestanas del diseno original.
+    window.cambiarPestana = function (seccion, boton) {
+      var mapa = { publicaciones: 'seccionPublicaciones', megusta: 'seccionMegusta', siguiendo: 'seccionSiguiendo' };
+      Array.prototype.forEach.call(document.querySelectorAll('.tumblr-tab-btn'), function (b) {
+        b.classList.remove('active');
+      });
+      if (boton) boton.classList.add('active');
+      Object.keys(mapa).forEach(function (clave) {
+        var el = document.getElementById(mapa[clave]);
+        if (!el) return;
+        el.classList.toggle('d-none', clave !== seccion);
+      });
+    };
+  }
+  initPerfil.preservaDiseno = true;
+
+  function asegurarSeccionPerfil(id, titulo, icono) {
+    if (document.getElementById(id)) return;
+    var ref = document.getElementById('seccionPublicaciones');
+    if (!ref || !ref.parentNode) return;
+    var sec = document.createElement('div');
+    sec.id = id;
+    sec.className = 'd-none';
+    sec.innerHTML = '<div class="d-flex justify-content-between align-items-center mb-3">' +
+      '<h5 class="font-weight-bold text-dark mb-0"><i class="' + icono + ' mr-2" style="color: #008394;"></i>' + titulo + '</h5>' +
+      '</div><div class="row" id="' + id + 'Contenido"></div>';
+    ref.parentNode.insertBefore(sec, ref.nextSibling);
+  }
+
+  function estrellas(n) {
+    var total = Math.max(0, Math.min(5, Number(n) || 0));
+    var html = '';
+    for (var i = 1; i <= 5; i++) html += '<i class="' + (i <= total ? 'fas' : 'far') + ' fa-star"></i>';
+    return html;
   }
 
   // ---------- Editar perfil ----------
@@ -831,55 +931,51 @@
     });
   }
 
-  // ---------- Perfil del instructor ----------
+  // ---------- Perfil del instructor (respeta el diseno original) ----------
   async function initPerfilInstructor() {
-    var r = await Api.instructorDashboard();
-    var d = r.data;
-    var cursos = d.cursos || [];
-    var resumen = d.resumen || {};
+    var res = await Promise.all([Api.perfil(), Api.instructorDashboard()]);
+    var u = (res[0].data && res[0].data.usuario) || {};
+    var cursos = (res[1].data && res[1].data.cursos) || [];
+    var nombre = ((u.nombre || '') + ' ' + (u.apellido || '')).trim();
 
-    var body =
-      '<div class="wa-card wa-card-pad mb-4">' +
-        '<div class="d-flex align-items-center flex-wrap">' +
-          '<img src="' + esc(avatar(S.user.foto_perfil)) + '" class="rounded-circle mr-3 mb-2" style="width:90px;height:90px;object-fit:cover" onerror="this.src=\'anne.jpg\'">' +
-          '<div class="flex-grow-1">' +
-            '<h4 class="font-weight-bold mb-1">' + esc(S.user.nombre + ' ' + S.user.apellido) + '</h4>' +
-            '<p class="text-muted mb-1">' + esc(val(S.user.email)) + ' · Instructor</p>' +
-            '<p class="mb-0">' + esc(val(S.user.biografia, 'Sin biografia registrada.')) + '</p>' +
+    setText('txtNombre', 'Mtro. ' + nombre);
+    setText('txtEspecialidad', 'Instructor de WhiteArt');
+    setText('txtBio', u.biografia || 'Sin biografia por el momento.');
+
+    var av = document.getElementById('imgAvatarPreview');
+    if (av && u.foto_perfil) av.src = avatar(u.foto_perfil);
+
+    var lista = document.getElementById('listaCursosInstructor');
+    var alerta = document.getElementById('alertaSinCursos');
+    if (!lista) return;
+
+    Array.prototype.slice.call(lista.querySelectorAll('.course-manage-card')).forEach(function (el) { el.remove(); });
+
+    cursos.forEach(function (c) {
+      var card = document.createElement('div');
+      card.className = 'course-manage-card p-3 mb-3 d-flex justify-content-between align-items-center flex-wrap';
+      card.id = 'curso-' + c.id;
+      card.innerHTML =
+        '<div class="d-flex align-items-center mb-2 mb-sm-0">' +
+          '<img src="' + esc(c.imagen || 'curso.png') + '" class="rounded mr-3" style="width: 70px; height: 50px; object-fit: cover;" alt="' + esc(c.titulo) + '" onerror="this.src=\'WhiteArt.png\'">' +
+          '<div>' +
+            '<h6 class="font-weight-bold mb-1 text-dark" style="font-size: 0.95rem;">' + esc(c.titulo) + '</h6>' +
+            '<small class="' + (Number(c.activo) === 1 ? 'text-success' : 'text-muted') + ' font-weight-bold">Estatus: ' +
+              (Number(c.activo) === 1 ? 'Activo' : 'Inactivo') + ' (' + esc(c.costo_total_fmt || money(c.costo_total)) + ')</small>' +
           '</div>' +
-          '<a href="EditarPerfil.html" class="btn btn-outline-primary wa-pill mt-2"><i class="fas fa-user-edit mr-1"></i>Editar perfil</a>' +
         '</div>' +
-      '</div>' +
-      '<div class="row">' +
-        stat('Cursos publicados', val(resumen.total_cursos, 0), '#2563eb', 'fa-book-open') +
-        stat('Alumnos', val(resumen.total_alumnos, 0), '#0f766e', 'fa-users') +
-        stat('Ventas', val(resumen.total_ventas, 0), '#7c3aed', 'fa-shopping-cart') +
-        stat('Ingresos', esc(resumen.ingresos_fmt || money(resumen.ingresos)), '#d97706', 'fa-coins') +
-      '</div>' +
-      '<div class="wa-card wa-card-pad">' +
-        '<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">' +
-          '<h5 class="font-weight-bold mb-0"><i class="fas fa-chalkboard-teacher text-primary mr-2"></i>Mis cursos publicados</h5>' +
-          '<div><a href="kardexInstructor.html" class="btn btn-sm btn-outline-primary wa-pill mr-2">Kardex alumnos</a>' +
-          '<a href="ventas.html" class="btn btn-sm btn-outline-primary wa-pill mr-2">Ventas</a>' +
-          '<a href="crearCurso.html" class="btn btn-sm btn-primary wa-pill"><i class="fas fa-plus mr-1"></i>Nuevo curso</a></div>' +
-        '</div>' +
-        (cursos.length ? cursos.map(function (c) {
-          return '<div class="wa-level d-flex justify-content-between align-items-center flex-wrap">' +
-            '<div class="d-flex align-items-center">' +
-              '<img src="' + esc(courseImage(c)) + '" style="width:64px;height:48px;object-fit:cover;border-radius:8px" class="mr-3" onerror="this.src=\'WhiteArt.png\'">' +
-              '<div><strong>' + esc(c.titulo) + '</strong><div class="small text-muted">' + esc(val(c.categoria, 'General')) + ' · ' + esc(c.costo_total_fmt || money(c.costo_total)) + ' · ' + val(c.total_alumnos, 0) + ' alumnos</div></div>' +
-            '</div>' +
-            '<div class="mt-2 mt-sm-0">' +
-              '<a href="detalleCursoInstructor.html?id=' + c.id + '" class="btn btn-sm btn-light border mr-1">Ver</a>' +
-              '<a href="editarCurso.html?id=' + c.id + '" class="btn btn-sm btn-outline-primary mr-1"><i class="fas fa-edit"></i></a>' +
-              '<button class="btn btn-sm btn-outline-danger" onclick="WA.borrarCurso(' + c.id + ')"><i class="fas fa-trash"></i></button>' +
-            '</div>' +
-          '</div>';
-        }).join('') : '<p class="text-muted mb-0">Todavia no has publicado cursos.</p>') +
-      '</div>';
+        '<div>' +
+          '<a href="editarCurso.html?id=' + c.id + '" class="btn btn-sm btn-outline-primary rounded-pill px-3 mr-2 font-weight-bold" style="font-size: 0.78rem;">' +
+            '<i class="fa fa-edit mr-1"></i> Editar</a>' +
+          '<button class="btn btn-sm btn-outline-danger rounded-pill px-3 font-weight-bold" style="font-size: 0.78rem;" onclick="WA.borrarCurso(' + c.id + ')">' +
+            '<i class="fa fa-ban mr-1"></i> Dar de Baja</button>' +
+        '</div>';
+      lista.insertBefore(card, alerta && alerta.parentNode === lista ? alerta : null);
+    });
 
-    shell('Perfil de instructor', 'Datos del instructor conectado y cursos publicados.', body);
+    if (alerta) alerta.classList.toggle('d-none', cursos.length > 0);
   }
+  initPerfilInstructor.preservaDiseno = true;
 
   // ---------- Detalle del curso (vista instructor) ----------
   async function initDetalleInstructor() {
@@ -954,208 +1050,188 @@
       '<button class="btn btn-outline-primary wa-pill" onclick="window.print()"><i class="fas fa-print mr-1"></i>Imprimir</button>');
   }
 
-  // ---------- Kardex del instructor ----------
+  // ---------- Kardex del instructor (respeta el diseno original) ----------
   async function initKardexInstructor() {
-    var r = await Api.instructorKardex();
-    var d = r.data;
-    var alumnos = d.alumnos || [];
+    var res = await Api.instructorKardex();
+    var alumnos = (res.data && res.data.alumnos) || [];
 
-    var body =
-      '<div class="wa-card wa-card-pad mb-3 d-flex justify-content-between align-items-center flex-wrap">' +
-        '<h5 class="font-weight-bold mb-0"><i class="fas fa-user-graduate text-primary mr-2"></i>Alumnos en mis cursos</h5>' +
-        '<input id="waFiltroKardex" class="form-control mt-2 mt-sm-0" style="max-width:280px" placeholder="Filtrar por alumno o curso">' +
-      '</div>' +
-      '<div class="wa-card" id="waTablaKardex">' + tablaKardexInstructor(alumnos) + '</div>';
+    var tabla = document.querySelector('.kardex-card table');
+    var tbody = tabla ? tabla.querySelector('tbody') : null;
+    if (!tbody) return;
 
-    shell('Kardex de alumnos', 'Estudiantes inscritos en tus cursos, calificaciones y diplomas.', body,
-      '<a href="ventas.html" class="btn btn-outline-primary wa-pill">Ventas</a>');
+    tbody.innerHTML = alumnos.length ? alumnos.map(function (a) {
+      var completo = Number(a.progreso) >= 100 || a.estado === 'completo';
+      var calif = completo ? (a.calificacion_fmt || a.calificacion || '10.0') : '';
+      var correo = String(a.email || '').split('@')[0];
+      var fecha = a.fecha_terminacion_fmt || '';
 
-    q('#waFiltroKardex').addEventListener('input', function (e) {
-      var t = e.target.value.toLowerCase();
-      var filtrados = alumnos.filter(function (a) {
-        return (a.alumno + ' ' + a.curso + ' ' + a.email).toLowerCase().indexOf(t) !== -1;
-      });
-      q('#waTablaKardex').innerHTML = tablaKardexInstructor(filtrados);
-    });
+      return '<tr>' +
+        '<td><strong>@' + esc(correo) + '</strong></td>' +
+        '<td>' + esc(a.alumno || '') + '</td>' +
+        '<td>' + esc(a.curso || '') + '</td>' +
+        '<td>' + (completo
+          ? '<span class="badge badge-success px-2 py-1 font-weight-bold">' + esc(calif) + ' (Excelente)</span>'
+          : '<span class="badge badge-warning text-dark px-2 py-1 font-weight-bold">' + Number(a.progreso) + '% en curso</span>') +
+        '</td>' +
+        '<td>' + esc(fecha || '-') + '</td>' +
+        '<td>' + (completo
+          ? '<button class="btn btn-sm btn-primary rounded-pill px-3 font-weight-bold shadow-sm" style="font-size: 0.78rem; min-height: auto;" onclick="abrirDiploma(' +
+              esc(JSON.stringify(a.alumno || '')) + ', ' + esc(JSON.stringify(a.curso || '')) + ', ' + esc(JSON.stringify(fecha)) + ', ' + esc(JSON.stringify(calif)) + ')">' +
+              '<i class="fa fa-certificate mr-1"></i> Generar Diploma</button>'
+          : '<span class="text-muted small">Aun no completado</span>') +
+        '</td>' +
+      '</tr>';
+    }).join('') : '<tr><td colspan="6" class="text-center text-muted py-4">Aun no tienes alumnos inscritos en tus cursos.</td></tr>';
   }
+  initKardexInstructor.preservaDiseno = true;
 
-  function tablaKardexInstructor(alumnos) {
-    return table(
-      ['Alumno', 'Curso', 'Niveles', 'Progreso', 'Estado', 'Calificacion', 'Terminado', 'Diploma'],
-      alumnos.map(function (a) {
-        var prog = Number(a.progreso || 0);
-        return [
-          '<strong>' + esc(a.alumno) + '</strong><div class="small text-muted">' + esc(a.email) + '</div>',
-          esc(a.curso),
-          val(a.niveles_completados, 0) + ' / ' + val(a.total_niveles, a.num_niveles),
-          '<div class="wa-progress" style="min-width:80px"><span style="width:' + prog + '%"></span></div><small>' + prog + '%</small>',
-          a.estado === 'completo' ? badge('Completo', 'ok') : badge('En curso', 'warn'),
-          esc(val(a.calificacion_fmt, a.calificacion)),
-          esc(a.fecha_terminacion_fmt || fecha(a.fecha_terminacion)),
-          a.codigo_certificado ? '<span class="small text-success">' + esc(a.codigo_certificado) + '</span>' : '<span class="text-muted small">Pendiente</span>'
-        ];
-      })
-    );
-  }
-
-  // ---------- Ventas del instructor ----------
+  // ---------- Ventas del instructor (respeta el diseno original) ----------
   async function initVentas() {
-    var body =
-      '<div class="wa-card wa-card-pad mb-3">' +
-        '<div class="d-flex justify-content-between align-items-end flex-wrap">' +
-          '<div class="wa-tabs mb-2" id="waVistaTabs">' +
-            '<button class="wa-tab active" data-vista="resumen">Resumen por curso</button>' +
-            '<button class="wa-tab" data-vista="detalle">Detalle de compras</button>' +
-          '</div>' +
-          '<form id="waFechas" class="form-inline">' +
-            '<label class="small mr-1">Desde</label><input name="desde" type="date" class="form-control form-control-sm mr-2">' +
-            '<label class="small mr-1">Hasta</label><input name="hasta" type="date" class="form-control form-control-sm mr-2">' +
-            '<button class="btn btn-sm btn-primary" type="submit">Filtrar</button>' +
-          '</form>' +
-        '</div>' +
-      '</div>' +
-      '<div class="wa-card"><div class="wa-card-pad pb-0 d-flex justify-content-between"><h5 class="font-weight-bold mb-3"><i class="fas fa-chart-line text-success mr-2"></i>Reporte de ventas</h5><span id="waTotal" class="font-weight-bold text-success"></span></div><div id="waVentas"></div></div>';
+    var res = await Promise.all([Api.instructorVentas('resumen'), Api.instructorVentas('detalle')]);
+    var resumen = (res[0].data && res[0].data.filas) || [];
+    var totalFmt = (res[0].data && res[0].data.total_fmt) || '';
+    var detalle = (res[1].data && res[1].data.filas) || [];
+    var totalAlumnos = resumen.reduce(function (a, c) { return a + (Number(c.total_alumnos) || 0); }, 0);
 
-    shell('Ventas de mis cursos', 'Dos vistas del reporte: resumen por curso y detalle de compras.', body);
-    cargarVentas();
+    // Tarjetas de resumen del diseno.
+    var numeros = document.querySelectorAll('main h4');
+    if (numeros[0]) numeros[0].textContent = totalFmt;
+    if (numeros[1]) numeros[1].textContent = totalAlumnos + ' Alumnos';
+    if (numeros[2]) numeros[2].textContent = totalFmt;
 
-    qa('#waVistaTabs .wa-tab').forEach(function (b) {
-      b.addEventListener('click', function () {
-        qa('#waVistaTabs .wa-tab').forEach(function (x) { x.classList.remove('active'); });
-        b.classList.add('active');
-        S.vista = b.getAttribute('data-vista');
-        cargarVentas();
-      });
-    });
+    // Dos vistas del reporte con el mismo estilo de botones del diseno.
+    var card = document.querySelector('.ventas-card');
+    if (!card) return;
+    var titulo = card.querySelector('h5');
+    var barra = document.createElement('div');
+    barra.className = 'mb-3';
+    barra.innerHTML =
+      '<button class="btn btn-sm btn-primary rounded-pill px-3 mr-2 font-weight-bold" data-vista="resumen" style="min-height: auto;">Resumen por curso</button>' +
+      '<button class="btn btn-sm btn-light border rounded-pill px-3 font-weight-bold" data-vista="detalle" style="min-height: auto;">Detalle de compras</button>';
+    if (titulo && titulo.parentNode) titulo.parentNode.insertBefore(barra, titulo.nextSibling);
 
-    q('#waFechas').addEventListener('submit', function (e) {
-      e.preventDefault();
-      cargarVentas();
-    });
-  }
+    var tbody = card.querySelector('.table-ventas tbody');
+    var vista = 'resumen';
 
-  function cargarVentas() {
-    var f = new FormData(q('#waFechas'));
-    var desde = f.get('desde') || '';
-    var hasta = f.get('hasta') || '';
-    Api.instructorVentas(S.vista, desde, hasta).then(function (r) {
-      var d = r.data;
-      var filas = d.filas || [];
-      q('#waTotal').textContent = 'Total: ' + (d.total_fmt || money(d.total_ingresos));
-      if (S.vista === 'detalle') {
-        q('#waVentas').innerHTML = table(
-          ['Fecha', 'Alumno', 'Curso', 'Metodo', 'Monto', 'Estado', 'Referencia'],
-          filas.map(function (x) {
-            return [esc(x.fecha_creacion_fmt || fecha(x.fecha_creacion)), esc(x.alumno) + '<div class="small text-muted">' + esc(x.email) + '</div>', esc(x.curso), esc(x.metodo_pago), esc(x.monto_fmt || money(x.monto)), esc(x.estado), esc(val(x.referencia || x.paypal_order_id))];
-          })
-        );
+    function pintar() {
+      if (!tbody) return;
+      if (vista === 'resumen') {
+        tbody.innerHTML = resumen.length ? resumen.map(function (c) {
+          return '<tr>' +
+            '<td><strong>#CRS-' + c.id_curso + '</strong></td>' +
+            '<td>' + c.total_alumnos + ' alumno(s)</td>' +
+            '<td>' + esc(c.curso) + '</td>' +
+            '<td>' + esc(c.costo_total_fmt || '') + '</td>' +
+            '<td>' + esc(c.total_ingresos_fmt || '') + '</td>' +
+            '<td><span class="badge badge-info px-2 py-1">' + c.total_compras + ' compra(s)</span></td>' +
+          '</tr>';
+        }).join('') : '<tr><td colspan="6" class="text-center text-muted py-4">Sin ventas registradas.</td></tr>';
       } else {
-        q('#waVentas').innerHTML = table(
-          ['Curso', 'Precio', 'Compras', 'Alumnos', 'Ingresos'],
-          filas.map(function (x) {
-            return ['<strong>' + esc(x.curso) + '</strong>', esc(x.costo_total_fmt || money(x.costo_total)), val(x.total_compras, 0), val(x.total_alumnos, 0), '<span class="font-weight-bold text-success">' + esc(x.total_ingresos_fmt || money(x.total_ingresos)) + '</span>'];
-          })
-        );
+        tbody.innerHTML = detalle.length ? detalle.map(function (v) {
+          return '<tr>' +
+            '<td><strong>#VNT-' + v.id + '</strong></td>' +
+            '<td>' + esc(v.alumno || '') + '<br><small class="text-muted">' + esc(v.email || '') + '</small></td>' +
+            '<td>' + esc(v.curso || '') + '</td>' +
+            '<td>' + esc(v.fecha_creacion_fmt || '') + '</td>' +
+            '<td>' + esc(v.monto_fmt || '') + '</td>' +
+            '<td><span class="badge badge-success px-2 py-1">Pagado</span></td>' +
+          '</tr>';
+        }).join('') : '<tr><td colspan="6" class="text-center text-muted py-4">Sin compras registradas.</td></tr>';
       }
-    }).catch(apiError);
-  }
+    }
 
-  // ---------- Administrador ----------
-  async function initAdmin() {
-    var body =
-      '<div class="wa-tabs mb-3" id="waAdminTabs">' +
-        '<button class="wa-tab active" data-tab="moderacion">Moderacion de comentarios</button>' +
-        '<button class="wa-tab" data-tab="categorias">Categorias</button>' +
-        '<button class="wa-tab" data-tab="usuarios">Usuarios</button>' +
-      '</div><div id="waAdminBody"></div>';
-
-    shell('Panel de administrador', 'Moderacion, categorias y control de usuarios.', body,
-      '<a href="reportesUsuarios.html" class="btn btn-outline-primary wa-pill"><i class="fas fa-users mr-1"></i>Reporte de usuarios</a>');
-
-    qa('#waAdminTabs .wa-tab').forEach(function (b) {
+    Array.prototype.forEach.call(barra.querySelectorAll('button[data-vista]'), function (b) {
       b.addEventListener('click', function () {
-        qa('#waAdminTabs .wa-tab').forEach(function (x) { x.classList.remove('active'); });
-        b.classList.add('active');
-        cargarAdminTab(b.getAttribute('data-tab'));
+        vista = b.getAttribute('data-vista');
+        Array.prototype.forEach.call(barra.querySelectorAll('button[data-vista]'), function (x) {
+          x.className = 'btn btn-sm rounded-pill px-3 font-weight-bold ' +
+            (x === b ? 'btn-primary mr-2' : 'btn-light border');
+          x.style.minHeight = 'auto';
+        });
+        pintar();
       });
     });
-    cargarAdminTab('moderacion');
+
+    pintar();
+  }
+  initVentas.preservaDiseno = true;
+
+  // ---------- Administrador (respeta el diseno original) ----------
+  async function initAdmin() {
+    var res = await Promise.all([Api.adminComentariosReportados(), Api.adminUsuarios(), Api.adminCategorias(true)]);
+    var comentarios = (res[0].data && res[0].data.comentarios) || [];
+    var usuarios = (res[1].data && res[1].data.usuarios) || [];
+    var categorias = (res[2].data && res[2].data.categorias) || [];
+    S.cats = categorias;
+
+    pintarModeracion(comentarios);
+    pintarUsuariosAdmin(usuarios);
+
+    // El formulario de categorias del diseno ya tiene su onsubmit;
+    // se reemplaza por la llamada real a la API.
+    window.registrarCategoria = function (ev) {
+      if (ev) ev.preventDefault();
+      var inp = document.getElementById('inputNuevaCategoria');
+      var nombre = inp ? inp.value.trim() : '';
+      if (!nombre) { mostrarToast('Escribe el nombre de la categoria.', 'info'); return false; }
+      Api.adminCrearCategoria(nombre, '').then(function (r) {
+        mostrarToast(r.mensaje || 'Categoria creada correctamente.');
+        if (inp) inp.value = '';
+      }).catch(apiError);
+      return false;
+    };
+  }
+  initAdmin.preservaDiseno = true;
+
+  function pintarModeracion(comentarios) {
+    var tabla = document.getElementById('tablaComentarios');
+    var tbody = tabla ? tabla.querySelector('tbody') : null;
+    var alerta = document.getElementById('alertaSinComentarios');
+    if (!tbody) return;
+
+    tbody.innerHTML = comentarios.map(function (c) {
+      return '<tr id="comentario-' + c.id + '">' +
+        '<td><strong>#CM-' + String(c.id).padStart(2, '0') + '</strong></td>' +
+        '<td>' + esc(c.autor || '') + '</td>' +
+        '<td><span class="text-danger">"' + esc(c.comentario || '') + '"</span>' +
+          (c.motivo_reporte ? '<br><small class="text-muted">Motivo: ' + esc(c.motivo_reporte) + '</small>' : '') +
+          (c.eliminado && c.leyenda_sustituta ? '<br><small class="text-muted font-italic">Leyenda: ' + esc(c.leyenda_sustituta) + '</small>' : '') +
+        '</td>' +
+        '<td>' + esc(c.curso || '') + '</td>' +
+        '<td>' + (c.eliminado
+          ? '<span class="badge badge-secondary px-2 py-1">Retirado</span>'
+          : '<button class="btn btn-sm btn-danger rounded-pill px-3" style="font-size: 0.78rem; min-height: auto;" onclick="WA.adminEliminarComentario(' + c.id + ')">' +
+              '<i class="fa fa-trash mr-1"></i> Eliminar Comentario</button>') +
+        '</td>' +
+      '</tr>';
+    }).join('');
+
+    if (alerta) alerta.classList.toggle('d-none', comentarios.length > 0);
+    tabla.classList.toggle('d-none', comentarios.length === 0);
   }
 
-  function cargarAdminTab(tab) {
-    var host = q('#waAdminBody');
-    host.innerHTML = '<div class="wa-card wa-card-pad text-muted"><i class="fas fa-spinner fa-spin mr-2"></i>Cargando...</div>';
-    if (tab === 'moderacion') {
-      Api.adminComentariosReportados().then(function (r) {
-        var cs = r.data.comentarios || [];
-        host.innerHTML = '<div class="wa-card"><div class="wa-card-pad pb-0"><h5 class="font-weight-bold mb-1">Comentarios reportados</h5>' +
-          '<p class="text-muted small">Elimina con causa obligatoria y define la leyenda sustituta que vera la comunidad.</p></div>' +
-          table(['Comentario', 'Autor', 'Curso', 'Motivo', 'Reportado', 'Estado', 'Accion'], cs.map(function (c) {
-            return [
-              '<div style="max-width:260px">' + esc(c.comentario) + '</div>',
-              esc(c.autor),
-              esc(c.curso),
-              esc(val(c.motivo_reporte)),
-              esc(c.fecha_reporte_fmt || fecha(c.fecha_reporte)),
-              Number(c.eliminado) === 1 ? badge('Eliminado', 'off') : badge('Pendiente', 'warn'),
-              Number(c.eliminado) === 1
-                ? '<span class="small text-muted">' + esc(val(c.causa_eliminacion)) + '</span>'
-                : '<button class="btn btn-sm btn-danger" onclick="WA.eliminarComentario(' + c.id + ')"><i class="fas fa-trash mr-1"></i>Eliminar</button>'
-            ];
-          })) + '</div>';
-      }).catch(function (e) { host.innerHTML = '<div class="wa-card wa-card-pad text-danger">' + esc(e.message) + '</div>'; });
-    } else if (tab === 'categorias') {
-      Promise.all([Api.adminCategorias(true), Api.categorias()]).then(function () {
-        return Api.adminCategorias(true);
-      }).then(function (r) {
-        var cats = r.data.categorias || [];
-        host.innerHTML =
-          '<div class="row"><div class="col-12 col-lg-5 mb-4"><div class="wa-card wa-card-pad">' +
-            '<h5 class="font-weight-bold mb-3">Nueva categoria</h5>' +
-            '<form id="waFormCategoria"><div class="form-group"><label class="small font-weight-bold">Nombre</label><input name="nombre" class="form-control" required></div>' +
-            '<div class="form-group"><label class="small font-weight-bold">Descripcion</label><textarea name="descripcion" class="form-control" rows="2"></textarea></div>' +
-            '<button class="btn btn-primary btn-block" type="submit"><i class="fas fa-plus mr-1"></i>Crear categoria</button></form>' +
-          '</div></div><div class="col-12 col-lg-7 mb-4"><div class="wa-card">' +
-            '<div class="wa-card-pad pb-0"><h5 class="font-weight-bold mb-3">Categorias registradas</h5></div>' +
-            table(['Categoria', 'Descripcion', 'Estado', 'Acciones'], cats.map(function (c) {
-              return [
-                '<strong>' + esc(c.nombre) + '</strong>',
-                esc(val(c.descripcion)),
-                Number(c.activo) === 1 ? badge('Activa', 'ok') : badge('Inactiva', 'off'),
-                '<button class="btn btn-sm btn-light border mr-1" onclick="WA.editarCategoria(' + c.id + ',\'' + esc(c.nombre).replace(/'/g, "\\'") + '\',\'' + esc(c.descripcion || '').replace(/'/g, "\\'") + '\')"><i class="fas fa-edit"></i></button>' +
-                (Number(c.activo) === 1 ? '<button class="btn btn-sm btn-outline-danger" onclick="WA.eliminarCategoria(' + c.id + ')"><i class="fas fa-trash"></i></button>' : '')
-              ];
-            })) + '</div></div></div>';
+  function pintarUsuariosAdmin(usuarios) {
+    var tablas = document.querySelectorAll('table.table-admin');
+    var tabla = tablas[1];
+    var tbody = tabla ? tabla.querySelector('tbody') : null;
+    if (!tbody) return;
 
-        q('#waFormCategoria').addEventListener('submit', function (e) {
-          e.preventDefault();
-          var f = new FormData(e.target);
-          Api.adminCrearCategoria(f.get('nombre'), f.get('descripcion')).then(function () {
-            mostrarToast('Categoria creada correctamente.');
-            cargarAdminTab('categorias');
-          }).catch(apiError);
-        });
-      }).catch(function (e) { host.innerHTML = '<div class="wa-card wa-card-pad text-danger">' + esc(e.message) + '</div>'; });
-    } else {
-      Api.adminUsuarios().then(function (r) {
-        var us = r.data.usuarios || [];
-        host.innerHTML = '<div class="wa-card"><div class="wa-card-pad pb-0"><h5 class="font-weight-bold mb-1">Usuarios de la plataforma</h5>' +
-          '<p class="text-muted small">Bloquea o desbloquea estudiantes e instructores. Los administradores no pueden bloquearse a si mismos.</p></div>' +
-          table(['Usuario', 'Correo', 'Rol', 'Registro', 'Estado', 'Accion'], us.map(function (u) {
-            var activo = Number(u.activo) === 1;
-            return [
-              '<strong>' + esc(u.nombre + ' ' + u.apellido) + '</strong>',
-              esc(u.email),
-              esc(u.rol),
-              esc(u.fecha_registro_fmt || fecha(u.fecha_registro)),
-              activo ? badge('Activo', 'ok') : badge('Bloqueado', 'off'),
-              u.rol === 'administrador' ? '<span class="small text-muted">-</span>' :
-                '<button class="btn btn-sm ' + (activo ? 'btn-outline-danger' : 'btn-outline-success') + '" onclick="WA.cambiarBloqueo(' + u.id + ',' + (activo ? 0 : 1) + ')">' +
-                (activo ? '<i class="fas fa-ban mr-1"></i>Bloquear' : '<i class="fas fa-check mr-1"></i>Desbloquear') + '</button>'
-            ];
-          })) + '</div>';
-      }).catch(function (e) { host.innerHTML = '<div class="wa-card wa-card-pad text-danger">' + esc(e.message) + '</div>'; });
-    }
+    tbody.innerHTML = usuarios.map(function (u) {
+      var activo = Number(u.activo) === 1;
+      var esAdmin = u.rol === 'administrador';
+      var nombre = ((u.nombre || '') + ' ' + (u.apellido || '')).trim();
+      return '<tr>' +
+        '<td><strong>' + esc(u.email || '') + '</strong></td>' +
+        '<td>' + esc(nombre) + '</td>' +
+        '<td>' + esc(u.rol ? u.rol.charAt(0).toUpperCase() + u.rol.slice(1) : '') + '</td>' +
+        '<td><span class="badge ' + (activo ? 'badge-success' : 'badge-danger') + ' px-2 py-1">' + (activo ? 'Activo' : 'Bloqueado') + '</span></td>' +
+        '<td>' + (esAdmin
+          ? '<span class="text-muted small">Cuenta administradora</span>'
+          : '<button class="btn btn-sm ' + (activo ? 'btn-outline-danger' : 'btn-outline-success') + ' rounded-pill px-3" style="font-size: 0.78rem; min-height: auto;" onclick="WA.adminBloquearUsuario(' + u.id + ', ' + (activo ? 0 : 1) + ')">' +
+              (activo ? 'Bloquear' : 'Desbloquear') + '</button>') +
+        '</td>' +
+      '</tr>';
+    }).join('');
   }
 
   // ---------- Reporte de usuarios (admin) ----------
@@ -1224,127 +1300,120 @@
     }).catch(function (e) { q('#waReporte').innerHTML = '<div class="wa-card-pad text-danger">' + esc(e.message) + '</div>'; });
   }
 
-  // ---------- Mensajeria ----------
-  async function initMensajes() {
+  // ---------- Mensajeria del instructor (respeta el diseno original) ----------
+  async function initMensajesInstructor() {
     var res = await Api.contactos();
-    S.contactos = res.data.contactos || [];
+    var contactos = (res.data && res.data.contactos) || [];
+    var lista = document.querySelector('.chats-list-container');
+    var activo = null;
 
-    var extra = [];
-    try {
-      if (S.user.rol === 'estudiante') {
-        var cr = await Api.cursos({ limite: 100 });
-        (cr.data.cursos || []).forEach(function (c) {
-          if (!S.user || Number(c.id_instructor) === Number(S.user.id)) return;
-          if (!extra.some(function (x) { return Number(x.id) === Number(c.id_instructor); })) {
-            extra.push({ id: Number(c.id_instructor), nombre: c.nombre_maestro, rol: 'instructor', foto_perfil: c.foto_maestro, no_leidos: 0 });
-          }
+    function pintarContactos() {
+      if (!lista) return;
+      lista.innerHTML = contactos.length ? contactos.map(function (c, i) {
+        return '<div class="chat-contact-item' + (i === 0 ? ' active' : '') + '" data-id="' + c.id + '">' +
+          '<img src="' + esc(avatar(c.foto_perfil)) + '" class="contact-avatar" alt="' + esc(c.nombre) + '">' +
+          '<div class="flex-grow-1 overflow-hidden">' +
+            '<div class="d-flex justify-content-between align-items-center">' +
+              '<h6 class="font-weight-bold mb-0 text-dark" style="font-size: 0.88rem;">' + esc(c.nombre) + '</h6>' +
+              '<small class="text-muted" style="font-size: 0.7rem;">' + esc(c.ultima_fmt || '') + '</small>' +
+            '</div>' +
+            '<p class="text-muted small mb-0 text-truncate">' + esc(c.ultimo_mensaje || '') + '</p>' +
+          '</div>' +
+        '</div>';
+      }).join('') : '<div class="text-center text-muted p-4"><small>Sin alumnos con mensajes.</small></div>';
+
+      Array.prototype.forEach.call(lista.querySelectorAll('.chat-contact-item'), function (el) {
+        el.addEventListener('click', function () {
+          Array.prototype.forEach.call(lista.querySelectorAll('.chat-contact-item'), function (x) { x.classList.remove('active'); });
+          el.classList.add('active');
+          abrirContacto(Number(el.getAttribute('data-id')));
         });
-      } else if (S.user.rol === 'instructor') {
-        var kr = await Api.instructorKardex();
-        (kr.data.alumnos || []).forEach(function (a) {
-          if (!extra.some(function (x) { return Number(x.id) === Number(a.id_estudiante); })) {
-            extra.push({ id: Number(a.id_estudiante), nombre: a.alumno, rol: 'estudiante', foto_perfil: null, no_leidos: 0 });
-          }
-        });
+      });
+    }
+
+    async function abrirContacto(id) {
+      activo = id;
+      var c = contactos.filter(function (x) { return Number(x.id) === id; })[0] || {};
+      var cab = document.querySelector('.chat-header');
+      if (cab) {
+        var img = cab.querySelector('img');
+        if (img) img.src = avatar(c.foto_perfil);
+        var h6 = cab.querySelector('h6');
+        if (h6) h6.textContent = c.nombre || '';
+        var sub = cab.querySelector('small');
+        if (sub) sub.textContent = (c.rol ? c.rol.charAt(0).toUpperCase() + c.rol.slice(1) : 'Alumno') + ' • WhiteArt';
       }
-    } catch (e) { /* sin contactos adicionales */ }
+      await cargarChat();
+    }
 
-    S.contactos = S.contactos.concat(extra.filter(function (x) {
-      return !S.contactos.some(function (c) { return Number(c.id) === Number(x.id); });
-    }));
+    async function cargarChat() {
+      if (!activo) return;
+      var cuerpo = document.getElementById('cuerpoChat');
+      if (!cuerpo) return;
+      try {
+        var r = await Api.conversacion(activo);
+        var msgs = Array.isArray(r.data) ? r.data : [];
+        cuerpo.innerHTML = msgs.length ? msgs.map(function (m) {
+          var hora = m.fecha_envio ? String(m.fecha_envio).substring(11, 16) : '';
+          var texto = m.mensaje || '';
+          var html = '';
 
-    var body =
-      '<div class="wa-chat">' +
-        '<div class="wa-chat-list" id="waListaContactos"></div>' +
-        '<div class="wa-chat-panel">' +
-          '<div class="wa-chat-head" id="waChatHead"><div class="text-muted small">Selecciona una conversacion</div></div>' +
-          '<div class="wa-chat-body" id="waChatBody"><div class="wa-empty"><i class="fas fa-comments fa-2x mb-2"></i><br>Elige un contacto para comenzar.</div></div>' +
-          '<form id="waChatForm" class="wa-chat-form d-none">' +
-            '<input type="file" name="imagen" accept="image/*" class="d-none" id="waImagenChat">' +
-            '<button type="button" class="btn btn-light border" id="waBtnImagen" title="Adjuntar imagen"><i class="fas fa-image"></i></button>' +
-            '<input name="mensaje" class="form-control" id="waMensajeTexto" placeholder="Escribe un mensaje..." autocomplete="off">' +
-            '<button class="btn btn-primary" type="submit"><i class="fas fa-paper-plane"></i></button>' +
-          '</form>' +
-        '</div>' +
-      '</div>';
+          if (texto.indexOf('<img') === 0) {
+            var tmp = document.createElement('div');
+            tmp.innerHTML = texto;
+            html = tmp.querySelector('img') ? texto : '[Imagen adjunta no disponible]';
+          } else if (!(m.imagen && texto === '[Imagen]')) {
+            html = esc(texto);
+          }
 
-    shell('Mensajes privados', 'Conversaciones de texto e imagenes con alumnos e instructores.', body);
-    renderContactos();
+          if (m.imagen) {
+            html += '<img src="' + esc(m.imagen) + '" class="chat-img-preview" alt="Imagen enviada">';
+          }
 
-    q('#waBtnImagen').addEventListener('click', function () { q('#waImagenChat').click(); });
-    q('#waChatForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (!S.activo) return;
-      var txt = q('#waMensajeTexto').value.trim();
-      var file = q('#waImagenChat').files[0];
-      if (!txt && !file) { mostrarToast('Escribe un mensaje o adjunta una imagen.', 'info'); return; }
+          return '<div class="message-bubble ' + (m.es_propio ? 'message-sent' : 'message-received') + '">' + html + '</div>' +
+            '<small class="message-time ' + (m.es_propio ? 'time-right' : 'time-left') + '">' + esc(hora) + '</small>';
+        }).join('') : '<div class="text-center text-muted py-5"><small>No hay mensajes aun con este alumno.</small></div>';
+        cuerpo.scrollTop = cuerpo.scrollHeight;
+      } catch (e) { apiError(e); }
+    }
+
+    // Acciones reales del chat (reemplazan las simuladas del diseno).
+    window.enviarMensajeChat = async function () {
+      var input = document.getElementById('inputMensaje');
+      var texto = input ? input.value.trim() : '';
+      if (!texto || !activo) return;
+      try {
+        await Api.enviarMensaje({ id_destinatario: activo, mensaje: texto });
+        input.value = '';
+        await cargarChat();
+      } catch (e) { apiError(e); }
+    };
+
+    window.enviarImagenChat = async function (event) {
+      var archivo = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!archivo || !activo) return;
       var fd = new FormData();
-      fd.append('id_destinatario', S.activo.id);
-      fd.append('mensaje', txt);
-      if (file) fd.append('imagen', file);
-      var btn = q('#waChatForm button[type="submit"]');
-      btn.disabled = true;
-      Api.enviarMensaje(fd).then(function () {
-        q('#waMensajeTexto').value = '';
-        q('#waImagenChat').value = '';
-        abrirConversacion(S.activo);
-      }).catch(apiError).finally(function () { btn.disabled = false; });
-    });
+      fd.append('id_destinatario', activo);
+      fd.append('mensaje', '');
+      fd.append('imagen', archivo);
+      try {
+        await Api.enviarMensaje(fd);
+        event.target.value = '';
+        await cargarChat();
+      } catch (e) { apiError(e); }
+    };
+
+    window.manejarEnter = function (event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        window.enviarMensajeChat();
+      }
+    };
+
+    pintarContactos();
+    if (contactos.length) await abrirContacto(Number(contactos[0].id));
   }
-
-  function renderContactos() {
-    var host = q('#waListaContactos');
-    if (!S.contactos.length) {
-      host.innerHTML = '<div class="wa-empty">No hay contactos disponibles.</div>';
-      return;
-    }
-    host.innerHTML = S.contactos.map(function (c) {
-      return '<div class="wa-contact' + (S.activo && Number(S.activo.id) === Number(c.id) ? ' active' : '') + '" onclick="WA.abrirChat(' + c.id + ')">' +
-        '<img src="' + esc(avatar(c.foto_perfil)) + '" onerror="this.src=\'anne.jpg\'">' +
-        '<div class="flex-grow-1" style="min-width:0"><strong class="d-block text-truncate">' + esc(c.nombre) + '</strong>' +
-        '<small class="text-muted d-block text-truncate">' + esc(val(c.ultimo_mensaje, c.rol || 'Nuevo contacto')) + '</small></div>' +
-        (Number(c.no_leidos) > 0 ? '<span class="badge badge-danger">' + c.no_leidos + '</span>' : '') +
-      '</div>';
-    }).join('');
-  }
-
-  async function abrirConversacion(contacto) {
-    S.activo = contacto;
-    renderContactos();
-    q('#waChatHead').innerHTML = '<img src="' + esc(avatar(contacto.foto_perfil)) + '" style="width:40px;height:40px;border-radius:50%;object-fit:cover" onerror="this.src=\'anne.jpg\'">' +
-      '<div><strong>' + esc(contacto.nombre) + '</strong><div class="small text-muted">' + esc(contacto.rol || '') + '</div></div>';
-    q('#waChatBody').innerHTML = '<div class="wa-empty"><i class="fas fa-spinner fa-spin"></i></div>';
-    q('#waChatForm').classList.remove('d-none');
-    try {
-      var r = await Api.conversacion(contacto.id);
-      var msgs = Array.isArray(r.data) ? r.data : (r.data.mensajes || []);
-      q('#waChatBody').innerHTML = msgs.length ? msgs.map(function (m) {
-        var texto = m.mensaje || '';
-        var imgSrc = m.imagen || '';
-
-        // Compatibilidad con mensajes antiguos que guardaron el <img> o el
-        // data URI completo dentro del campo de texto.
-        var etiqueta = texto.match(/^\s*<img\b[^>]*?src\s*=\s*["']?([^"'\s>]+)/i);
-        if (etiqueta) {
-          imgSrc = etiqueta[1];
-          texto = '';
-        } else if (/^data:image\//i.test(texto.trim())) {
-          imgSrc = texto.trim();
-          texto = '';
-        }
-
-        return '<div class="wa-msg' + (m.es_propio ? ' mine' : '') + '">' +
-          (texto ? esc(texto) : '') +
-          (imgSrc ? '<img src="' + esc(imgSrc) + '" alt="imagen adjunta">' : '') +
-          '<small>' + esc(m.fecha_envio ? fechaHora(m.fecha_envio) : '') + '</small></div>';
-      }).join('') : '<div class="wa-empty">Aun no hay mensajes. Inicia la conversacion.</div>';
-      var body = q('#waChatBody');
-      body.scrollTop = body.scrollHeight;
-      Api.marcarLeido(contacto.id).catch(function () {});
-    } catch (e) {
-      q('#waChatBody').innerHTML = '<div class="wa-empty text-danger">' + esc(e.message) + '</div>';
-    }
-  }
+  initMensajesInstructor.preservaDiseno = true;
 
   // ---------- Pago ----------
   async function initPago() {
@@ -1705,6 +1774,44 @@
       } catch (e) { apiError(e); }
     },
 
+    async favCurso(id, btn) {
+      try {
+        var r = await Api.like(id);
+        if (btn) btn.classList.toggle('active-fav', !!r.data.favorito);
+        mostrarToast(r.mensaje || 'Favoritos actualizado.');
+      } catch (e) { apiError(e); }
+    },
+    async adminEliminarComentario(id) {
+      var data = await waModal({
+        title: 'Eliminar comentario reportado',
+        bodyHtml:
+          '<div class="form-group"><label class="small font-weight-bold">Causa de la eliminacion *</label>' +
+          '<input name="causa" class="form-control" placeholder="Ej. Lenguaje ofensivo" required></div>' +
+          '<div class="form-group mb-0"><label class="small font-weight-bold">Leyenda sustituta</label>' +
+          '<input name="leyenda" class="form-control" value="Comentario retirado por moderacion"></div>',
+        okLabel: 'Eliminar',
+        danger: true,
+        collect: true
+      });
+      if (!data) return;
+      if (!String(data.causa || '').trim()) { mostrarToast('La causa es obligatoria.', 'info'); return; }
+      try {
+        var r = await Api.adminEliminarComentario(id, data.causa, data.leyenda);
+        mostrarToast(r.mensaje || 'Comentario eliminado.');
+        initAdmin();
+      } catch (e) { apiError(e); }
+    },
+
+    async adminBloquearUsuario(id, activo) {
+      var ok = await confirmar((activo ? 'Desbloquear' : 'Bloquear') + ' a este usuario?', activo ? 'Desbloquear' : 'Bloquear', !activo);
+      if (!ok) return;
+      try {
+        var r = await Api.adminBloquear(id, activo);
+        mostrarToast(r.mensaje || 'Usuario actualizado.');
+        initAdmin();
+      } catch (e) { apiError(e); }
+    },
+
     async reportar(id) {
       var data = await waModal({
         title: 'Reportar comentario',
@@ -1906,13 +2013,11 @@
     'perfil.html': initPerfil,
     'editarperfil.html': initEditarPerfil,
     'perfilinstructor.html': initPerfilInstructor,
-    'kardex.html': initKardex,
     'kardexinstructor.html': initKardexInstructor,
     'ventas.html': initVentas,
     'administrador.html': initAdmin,
     'reportesusuarios.html': initReporteUsuarios,
-    'mensajes.html': initMensajes,
-    'mensajesinstructor.html': initMensajes,
+    'mensajesinstructor.html': initMensajesInstructor,
     'pago.html': initPago,
     'crearcurso.html': initCrearCurso,
     'editarcurso.html': initEditarCurso

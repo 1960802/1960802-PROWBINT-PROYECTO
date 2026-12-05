@@ -494,11 +494,196 @@
         </div>
     </footer>
 
+    <script>
+      const sidebar = document.getElementById('sidebar-container');
+      const overlay = document.getElementById('sidebar-overlay');
+      const btnToggle = document.getElementById('btnToggleSidebar');
+      const btnClose = document.getElementById('btnCloseSidebar');
+
+      function abrirMenu() {
+        sidebar.classList.add('active-mobile');
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function cerrarMenu() {
+        sidebar.classList.remove('active-mobile');
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+
+      if (btnToggle) btnToggle.addEventListener('click', abrirMenu);
+      if (btnClose) btnClose.addEventListener('click', cerrarMenu);
+      if (overlay) overlay.addEventListener('click', cerrarMenu);
+
+      let idDestinatarioActual = 2; // ID por defecto del maestro Mateo Morales
+      let idUsuarioLogueado = null;
+
+      // Obtener el ID del usuario logueado
+      async function obtenerUsuarioActual() {
+        try {
+          const res = await fetch('api/index.php?route=perfil', {credentials: 'include'});
+          const json = await res.json();
+          if (json.ok && json.data && json.data.usuario) {
+            idUsuarioLogueado = json.data.usuario.id;
+          }
+        } catch (e) {
+          console.error("Error al obtener usuario:", e);
+        }
+      }
+
+      // Cargar la conversación desde la base de datos
+      async function cargarConversacion() {
+        if (!idUsuarioLogueado) await obtenerUsuarioActual();
+        
+        try {
+          const res = await fetch(`api/index.php?route=mensajes/conversacion&id_destinatario=${idDestinatarioActual}`, {credentials: 'include'});
+          const json = await res.json();
+          
+          const cuerpoChat = document.getElementById('cuerpoChat');
+          cuerpoChat.innerHTML = '';
+
+          if (json.ok && Array.isArray(json.data) && json.data.length > 0) {
+            json.data.forEach(m => {
+              const esMio = parseInt(m.id_remitente) === parseInt(idUsuarioLogueado);
+              
+              const burbuja = document.createElement('div');
+              burbuja.className = `message-bubble ${esMio ? 'message-sent' : 'message-received'}`;
+              
+              if (m.mensaje && m.mensaje.includes('<img')) {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = m.mensaje;
+                if (tmp.querySelector('img')) burbuja.innerHTML = m.mensaje;
+                else burbuja.innerText = '[Imagen adjunta no disponible]';
+              } else if (!(m.imagen && m.mensaje === '[Imagen]')) {
+                burbuja.innerText = m.mensaje;
+              }
+              if (m.imagen) {
+                const img = document.createElement('img');
+                img.src = m.imagen;
+                img.className = 'chat-img-preview';
+                img.alt = 'Imagen enviada';
+                burbuja.appendChild(img);
+              }
+
+              const hora = document.createElement('small');
+              hora.className = `message-time ${esMio ? 'time-right' : 'time-left'}`;
+              hora.innerText = m.fecha_envio ? m.fecha_envio.substring(11, 16) : '';
+
+              cuerpoChat.appendChild(burbuja);
+              cuerpoChat.appendChild(hora);
+            });
+          } else {
+            cuerpoChat.innerHTML = `<div class="text-center text-muted py-5"><small>No hay mensajes aún con este maestro. ¡Inicia la conversación!</small></div>`;
+          }
+          cuerpoChat.scrollTop = cuerpoChat.scrollHeight;
+        } catch (e) {
+          console.error("Error al cargar mensajes:", e);
+        }
+      }
+
+      // Enviar mensaje de texto (al dar clic en el botón o presionar Enter)
+      async function enviarMensajeChat() {
+        const input = document.getElementById('inputMensaje');
+        const texto = input.value.trim();
+        if (texto === '') return;
+
+        try {
+          const res = await fetch('api/index.php?route=mensajes/enviar', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              id_destinatario: idDestinatarioActual,
+              mensaje: texto
+            })
+          });
+          const json = await res.json();
+          if (json.ok) {
+            input.value = '';
+            cargarConversacion();
+          } else {
+            mostrarToast(json.mensaje || 'Error al enviar mensaje', 'info');
+          }
+        } catch (e) {
+          console.error("Error al enviar mensaje:", e);
+        }
+      }
+
+      // Enviar imagen desde el icono de galería
+      function enviarImagenChat(event) {
+        const archivo = event.target.files[0];
+        if (!archivo) return;
+        const fd = new FormData();
+        fd.append('id_destinatario', idDestinatarioActual);
+        fd.append('mensaje', '');
+        fd.append('imagen', archivo);
+        fetch('api/index.php?route=mensajes/enviar', { method: 'POST', credentials: 'include', body: fd })
+          .then(r => r.json())
+          .then(json => {
+            if (json.ok) { cargarConversacion(); mostrarToast('Imagen enviada', 'success'); }
+            else { mostrarToast(json.mensaje || 'Error al enviar imagen', 'info'); }
+          })
+          .catch(err => console.error('Error al enviar imagen:', err));
+      }
+
+      function cambiarMaestro(idMaestro, nombre, avatar, subtitulo, elemento) {
+        idDestinatarioActual = idMaestro;
+        document.getElementById('nombreMaestroActivo').innerText = nombre;
+        document.getElementById('imgMaestroActivo').src = avatar;
+        document.getElementById('subtituloMaestroActivo').innerText = subtitulo;
+
+        document.querySelectorAll('.chat-contact-item').forEach(el => el.classList.remove('active'));
+        elemento.classList.add('active');
+
+        cargarConversacion();
+      }
+
+      // Capturar la tecla Enter para enviar mensaje
+      function manejarEnter(event) {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          enviarMensajeChat();
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', async () => {
+        await obtenerUsuarioActual();
+        cargarConversacion();
+        // Sincronizar mensajes automáticamente cada 5 segundos
+        setInterval(cargarConversacion, 5000);
+      });
+
+      let toastTimer;
+      function mostrarToast(mensaje, tipo = 'info') {
+        const toast = document.getElementById('toast-notificacion');
+        const spanMensaje = document.getElementById('toast-mensaje');
+        const icon = document.getElementById('toast-icon');
+        
+        spanMensaje.innerText = mensaje;
+        if (tipo === 'success') {
+          icon.className = 'fa fa-check-circle text-success fa-lg mr-2';
+        } else {
+          icon.className = 'fa fa-info-circle text-info fa-lg mr-2';
+        }
+        
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          ocultarToast();
+        }, 3500);
+      }
+
+      function ocultarToast() {
+        const toast = document.getElementById('toast-notificacion');
+        toast.classList.remove('show');
+      }
+    </script>
 
     <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
-      <script src="api-client.js?v=20261205d"></script>
-    <script src="portal.js?v=20261205d"></script>
+      <script src="api-client.js?v=20261205e"></script>
+    <script src="portal.js?v=20261205e"></script>
   </body>
 </html>

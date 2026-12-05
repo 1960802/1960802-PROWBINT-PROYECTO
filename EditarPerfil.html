@@ -392,11 +392,187 @@
     </div>
 
     <!-- SCRIPTS -->
+    <script>
+      const sidebar = document.getElementById('sidebar-container');
+      const overlay = document.getElementById('sidebar-overlay');
+      const btnToggle = document.getElementById('btnToggleSidebar');
+      const btnClose = document.getElementById('btnCloseSidebar');
+
+      function abrirMenu() {
+        sidebar.classList.add('active-mobile');
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function cerrarMenu() {
+        sidebar.classList.remove('active-mobile');
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+
+      if (btnToggle) btnToggle.addEventListener('click', abrirMenu);
+      if (btnClose) btnClose.addEventListener('click', cerrarMenu);
+      if (overlay) overlay.addEventListener('click', cerrarMenu);
+
+      // 1. CARGAR DATOS REALES AL ABRIR LA PÁGINA
+      document.addEventListener('DOMContentLoaded', async () => {
+        try {
+          const res = await fetch('api/index.php?route=perfil', {
+            method: 'GET',
+            credentials: 'include',
+            headers: { 'Accept': 'application/json' }
+          });
+          const resultado = await res.json();
+
+          if (res.ok && resultado.ok !== false && resultado.data && resultado.data.usuario) {
+            const u = resultado.data.usuario;
+
+            document.getElementById('editNombreCompleto').value = `${u.nombre || ''} ${u.apellido || ''}`.trim();
+            document.getElementById('editUsername').value = u.usuario || '';
+            document.getElementById('editEmail').value = u.email || '';
+            document.getElementById('editFechaNac').value = u.fecha_nacimiento || '';
+            document.getElementById('editBio').value = u.biografia || '';
+            
+            if (u.foto_perfil) {
+              document.getElementById('previewAvatar').src = u.foto_perfil;
+            }
+          } else {
+            window.location.href = 'index.html';
+          }
+        } catch (err) {
+          console.error('Error al cargar datos del perfil:', err);
+        }
+      });
+
+      function actualizarPrevisualizacionAvatar(input) {
+        if (input.files && input.files[0]) {
+          if (input.files[0].size > 5 * 1024 * 1024) {
+            mostrarToast('La nueva foto de perfil no debe superar los 5 MB.', 'info');
+            input.value = '';
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            document.getElementById('previewAvatar').src = e.target.result;
+          };
+          reader.readAsDataURL(input.files[0]);
+        }
+      }
+
+      function togglePasswordVisibility(fieldId, iconElement) {
+        const inputField = document.getElementById(fieldId);
+        if (inputField.type === "password") {
+          inputField.type = "text";
+          iconElement.classList.remove("fa-eye-slash");
+          iconElement.classList.add("fa-eye");
+        } else {
+          inputField.type = "password";
+          iconElement.classList.remove("fa-eye");
+          iconElement.classList.add("fa-eye-slash");
+        }
+      }
+
+      // 2. ENVIAR CAMBIOS MEDIANTE FETCH Y FORMDATA
+      document.getElementById('formEditarPerfil').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const pass = document.getElementById('editNuevaPass').value;
+        const confirmPass = document.getElementById('editConfirmPass').value;
+
+        if (pass !== '' && pass !== confirmPass) {
+          mostrarToast('Las contraseñas no coinciden.', 'info');
+          return;
+        }
+
+        const btn = document.querySelector('button[type="submit"]');
+        const textoOriginal = btn.innerHTML;
+        btn.disabled = true;
+        btn.textContent = 'Guardando...';
+
+        const formData = new FormData();
+        
+        const nombreCompleto = document.getElementById('editNombreCompleto').value.trim();
+        const partes = nombreCompleto.split(' ');
+        const nombre = partes[0] || '';
+        const apellido = partes.slice(1).join(' ') || '';
+
+        formData.append('nombre', nombre);
+        formData.append('apellido', apellido);
+        formData.append('usuario', document.getElementById('editUsername').value.trim());
+        formData.append('email', document.getElementById('editEmail').value.trim());
+        formData.append('fecha_nacimiento', document.getElementById('editFechaNac').value);
+        formData.append('biografia', document.getElementById('editBio').value.trim());
+
+        if (pass !== '') {
+          formData.append('password', pass);
+          formData.append('password_confirmacion', confirmPass);
+        }
+
+        const inputAvatar = document.getElementById('inputAvatar');
+        if (inputAvatar.files && inputAvatar.files[0]) {
+          formData.append('foto_perfil', inputAvatar.files[0]);
+        }
+
+        try {
+          const res = await fetch('api/index.php?route=perfil/actualizar', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Accept': 'application/json' },
+            body: formData
+          });
+
+          const data = await res.json();
+
+          if (!res.ok || data.ok === false) {
+            mostrarToast(data.mensaje || 'Error al actualizar perfil.', 'info');
+            btn.disabled = false;
+            btn.innerHTML = textoOriginal;
+            return;
+          }
+
+          mostrarToast('¡Perfil actualizado con éxito!', 'success');
+          setTimeout(() => {
+            window.location.href = 'perfil.html';
+          }, 800);
+
+        } catch (err) {
+          console.error('Error de red:', err);
+          mostrarToast('Error de conexión con el servidor.', 'info');
+          btn.disabled = false;
+          btn.innerHTML = textoOriginal;
+        }
+      });
+
+      let toastTimer;
+      function mostrarToast(mensaje, tipo = 'success') {
+        const toast = document.getElementById('toast-notificacion');
+        const spanMensaje = document.getElementById('toast-mensaje');
+        const icon = document.getElementById('toast-icon');
+        
+        spanMensaje.innerText = mensaje;
+        if (tipo === 'success') {
+          icon.className = 'fas fa-check-circle text-success fa-lg mr-2';
+        } else {
+          icon.className = 'fas fa-info-circle text-info fa-lg mr-2';
+        }
+        
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          ocultarToast();
+        }, 3500);
+      }
+
+      function ocultarToast() {
+        const toast = document.getElementById('toast-notificacion');
+        toast.classList.remove('show');
+      }
+    </script>
 
     <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
-      <script src="api-client.js?v=20261205d"></script>
-    <script src="portal.js?v=20261205d"></script>
+      <script src="api-client.js?v=20261205e"></script>
+    <script src="portal.js?v=20261205e"></script>
   </body>
 </html>
