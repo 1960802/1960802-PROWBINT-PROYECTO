@@ -700,6 +700,45 @@
         mostrarToast(r.mensaje || 'Favoritos actualizado.');
       }).catch(apiError);
     };
+
+    pintarComentariosReales(comentarios);
+    window.enviarNuevoComentario = async function () {
+      var ta = document.getElementById('nuevoComentarioTexto');
+      var texto = ta ? ta.value.trim() : '';
+      if (!texto) { mostrarToast('Escribe tu comentario.', 'info'); return; }
+      try {
+        await Api.crearComentario(curso.id, 5, texto);
+        if (ta) ta.value = '';
+        var r = await Api.comentarios(curso.id);
+        var lista = (r.data && r.data.comentarios) || [];
+        pintarComentariosReales(lista);
+        setText('totalComentarios', lista.length);
+        mostrarToast('Comentario publicado.');
+      } catch (e) { apiError(e); }
+    };  }
+
+  function pintarComentariosReales(comentarios) {
+    var lista = document.getElementById('listaComentarios');
+    if (!lista) return;
+    lista.innerHTML = comentarios.length ? comentarios.map(function (c) {
+      var texto = c.eliminado ? (c.leyenda_sustituta || 'Comentario retirado por moderacion') : c.comentario;
+      return '<div class="d-flex align-items-start mb-3 pb-3 border-bottom">' +
+        '<img src="' + esc(avatar(c.foto_autor || (Number(c.id_usuario) === Number(S.user.id) ? S.user.foto_perfil : ''))) + '" class="comment-user-avatar mr-3 shadow-sm" alt="' + esc(c.autor || '') + '" onerror="this.src=\'anne.jpg\'">' +
+        '<div class="flex-grow-1">' +
+          '<div class="d-flex justify-content-between align-items-center w-100 mb-1">' +
+            '<h6 class="font-weight-bold mb-0" style="font-size: 0.9rem; color: #008394;">' + esc(c.autor || '') + '</h6>' +
+            '<div class="d-flex align-items-center">' +
+              '<small class="text-muted mr-2" style="font-size: 0.75rem;">' + esc(c.fecha_creacion_fmt || '') + '</small>' +
+              (!c.eliminado ? '<div class="dropdown"><button class="btn btn-sm p-0 bg-transparent border-0" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="outline:none;"><img src="puntos.png" alt="Opciones" style="width:16px;height:16px;object-fit:contain;"></button>' +
+                '<div class="dropdown-menu dropdown-menu-right shadow-sm border-0" style="font-size: 0.8rem;">' +
+                  '<a class="dropdown-item py-1 text-danger" href="#" onclick="WA.reportarComentario(' + c.id + ', this); return false;"><i class="fa fa-flag mr-1"></i> Reportar Comentario</a>' +
+                '</div></div>' : '') +
+            '</div>' +
+          '</div>' +
+          '<p class="text-dark small mb-0 bg-light p-2 rounded border">' + esc(texto) + ' <span class="text-warning ml-1">' + estrellas(c.calificacion) + '</span></p>' +
+        '</div>' +
+      '</div>';
+    }).join('') : '<p class="text-muted text-center mb-0">Aun no hay comentarios. Se el primero.</p>';
   }
   initDetalle.preservaDiseno = true;
 
@@ -1007,7 +1046,7 @@
       lista.innerHTML = comentarios.length ? comentarios.map(function (c) {
         var texto = c.eliminado ? (c.leyenda_sustituta || 'Comentario retirado por moderacion') : c.comentario;
         return '<div class="d-flex align-items-start mb-3 pb-3 border-bottom">' +
-          '<img src="' + esc(avatar(c.foto_autor)) + '" class="comment-user-avatar mr-3 shadow-sm" alt="' + esc(c.autor || '') + '" onerror="this.src=\'anne.jpg\'">' +
+          '<img src="' + esc(avatar(c.foto_autor || (Number(c.id_usuario) === Number(S.user.id) ? S.user.foto_perfil : ''))) + '" class="comment-user-avatar mr-3 shadow-sm" alt="' + esc(c.autor || '') + '" onerror="this.src=\'anne.jpg\'">' +
           '<div class="flex-grow-1">' +
             '<div class="d-flex justify-content-between align-items-center w-100 mb-1">' +
               '<h6 class="font-weight-bold mb-0" style="font-size: 0.9rem; color: #008394;">' + esc(c.autor || '') + '</h6>' +
