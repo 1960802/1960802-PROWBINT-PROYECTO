@@ -467,7 +467,7 @@
     var avg = Number(c.calificacion_promedio) || 0;
     var badge = BADGES_CATEGORIA[i % BADGES_CATEGORIA.length];
     var cat = categoriaVisible(c.categoria);
-    var imagen = op.imagen ? op.imagen(c) : (c.imagen || (op._imagenes && op._imagenes[cat]) || 'curso.png');
+    var imagen = op.imagen ? op.imagen(c) : (c.foto_maestro ? avatar(c.foto_maestro) : ((op._imagenes && op._imagenes[cat]) || c.imagen || 'curso.png'));
     var titulo = op.titulo ? op.titulo(c) : (c.nombre_maestro || 'Instructor');
     var subtitulo = op.subtitulo ? op.subtitulo(c) : (c.titulo || '');
     var enlace = op.enlace ? op.enlace(c) : ('detalleCurso.html?id=' + c.id);
