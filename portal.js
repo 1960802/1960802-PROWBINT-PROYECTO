@@ -848,7 +848,7 @@
     var cursos = (res[1].data && res[1].data.cursos) || [];
     var nombre = ((u.nombre || '') + ' ' + (u.apellido || '')).trim();
 
-    setText('txtNombre', 'Mtro. ' + nombre);
+    setText('txtNombre', nombre);
     setText('txtEspecialidad', 'Instructor de WhiteArt');
     setText('txtBio', u.biografia || 'Sin biografia por el momento.');
 
