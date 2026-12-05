@@ -887,41 +887,124 @@
   }
   initPerfilInstructor.preservaDiseno = true;
 
-  // ---------- Detalle del curso (vista instructor) ----------
+  // ---------- Detalle del curso (vista instructor, respeta el diseno) ----------
   async function initDetalleInstructor() {
-    var id = Number(queryParam('id')) || 2;
-    S.cursoId = id;
-    var res = await Promise.all([Api.cursoDetalle(id), Api.instructorKardex()]);
-    var c = res[0].data.curso;
-    var alumnos = (res[1].data.alumnos || []).filter(function (a) { return Number(a.id_curso) === Number(id); });
-    S.curso = c;
+    var id = Number(queryParam('id')) || 0;
 
-    var niveles = c.niveles || [];
-    var body =
-      '<div class="wa-card wa-card-pad mb-4 d-flex justify-content-between flex-wrap align-items-center">' +
-        '<div><h4 class="font-weight-bold mb-1">' + esc(c.titulo) + '</h4>' +
-        '<p class="text-muted mb-1">' + esc(val(c.categoria, 'General')) + ' · ' + esc(c.costo_total_fmt || money(c.costo_total)) + ' · ' + val(c.total_alumnos, 0) + ' alumnos</p>' +
-        '<p class="mb-0">' + esc(c.descripcion) + '</p></div>' +
-        '<div class="mt-2"><a href="editarCurso.html?id=' + c.id + '" class="btn btn-primary"><i class="fas fa-edit mr-1"></i>Editar curso</a></div>' +
-      '</div>' +
-      '<div class="row">' +
-        '<div class="col-12 col-lg-6 mb-4"><div class="wa-card wa-card-pad"><h5 class="font-weight-bold mb-3">Niveles y contenido</h5>' +
-          (niveles.length ? niveles.map(function (n) {
-            return '<div class="wa-level"><h6>Nivel ' + esc(n.numero_nivel) + ': ' + esc(n.titulo) + '</h6>' +
-              '<p class="small text-muted mb-1">' + esc(val(n.contenido_texto, 'Sin contenido de texto.')) + '</p>' +
-              '<a class="small" href="' + reproHref(c.id, n.numero_nivel) + '">Abrir leccion</a></div>';
-          }).join('') : '<p class="text-muted mb-0">Sin niveles.</p>') +
-        '</div></div>' +
-        '<div class="col-12 col-lg-6 mb-4"><div class="wa-card wa-card-pad"><h5 class="font-weight-bold mb-3">Alumnos inscritos</h5>' +
-          (alumnos.length ? table(['Alumno', 'Progreso', 'Estado'], alumnos.map(function (a) {
-            return [esc(a.alumno), '<div class="wa-progress"><span style="width:' + Number(a.progreso || 0) + '%"></span></div><small>' + Number(a.progreso || 0) + '%</small>', esc(a.estado)];
-          })) : '<p class="text-muted mb-0">Aun no hay alumnos inscritos.</p>') +
-        '</div></div>' +
-      '</div>';
+    // Se parte de los cursos del instructor conectado (por su sesion/correo).
+    var dash = await Api.instructorDashboard();
+    var cursos = (dash.data && dash.data.cursos) || [];
+    var base = id ? cursos.filter(function (c) { return Number(c.id) === id; })[0] : cursos[0];
 
-    shell('Curso (vista instructor)', 'Contenido y alumnos del curso seleccionado.', body,
-      '<a href="perfilInstructor.html" class="btn btn-light border wa-pill">Volver al perfil</a>');
+    if (!base) {
+      mostrarToast('Aun no tienes cursos publicados.', 'info');
+      return;
+    }
+
+    var res = await Promise.all([
+      Api.cursoDetalle(base.id),
+      Api.niveles(base.id),
+      Api.comentarios(base.id),
+      Api.perfil()
+    ]);
+    var curso = (res[0].data && res[0].data.curso) || base;
+    var niveles = (res[1].data && res[1].data.niveles) || [];
+    var comentarios = (res[2].data && res[2].data.comentarios) || [];
+    var promedio = (res[2].data && res[2].data.promedio) || 0;
+    var u = (res[3].data && res[3].data.usuario) || {};
+
+    // Datos del maestro y del curso.
+    var avatarEl = document.querySelector('.teacher-big-avatar');
+    if (avatarEl) avatarEl.src = avatar(curso.foto_maestro || u.foto_perfil);
+
+    var pildora = document.querySelector('.teacher-profile-card .rounded-pill');
+    if (pildora) {
+      var h5 = pildora.querySelector('h5');
+      var small = pildora.querySelector('small');
+      if (h5) h5.textContent = curso.nombre_maestro || ((u.nombre || '') + ' ' + (u.apellido || '')).trim();
+      if (small) small.textContent = curso.titulo || '';
+    }
+
+    var calif = document.querySelector('.teacher-profile-card .badge-warning');
+    if (calif) {
+      calif.innerHTML = '<img src="calificacion.png" class="custom-icon-img mr-1" alt="Calificación"> ' +
+        (Number(promedio) ? Number(promedio).toFixed(1) : '0.0') + ' Calificación';
+    }
+    setText('totalComentarios', comentarios.length);
+    var badgeNiveles = document.querySelector('.teacher-profile-card .badge-primary');
+    if (badgeNiveles) {
+      badgeNiveles.innerHTML = '<img src="curso.png" class="custom-icon-img mr-1" style="filter: brightness(0) invert(1);" alt="Niveles"> ' +
+        niveles.length + ' NIVELES CREADOS';
+    }
+
+    // Descripcion general.
+    var seccionDesc = Array.prototype.filter.call(document.querySelectorAll('main .bg-white.border'), function (d) {
+      return /DESCRIPCI/i.test(d.textContent);
+    })[0];
+    if (seccionDesc) {
+      var p = seccionDesc.querySelector('p');
+      if (p) p.textContent = curso.descripcion || 'Sin descripcion por el momento.';
+    }
+
+    // Fases y niveles administrados.
+    var tituloNiveles = Array.prototype.filter.call(document.querySelectorAll('main h4'), function (h) {
+      return /Fases y Niveles/i.test(h.textContent);
+    })[0];
+    if (tituloNiveles && tituloNiveles.parentNode) {
+      Array.prototype.slice.call(tituloNiveles.parentNode.querySelectorAll('.level-box-card')).forEach(function (el) { el.remove(); });
+      niveles.forEach(function (n) {
+        var caja = document.createElement('div');
+        caja.className = 'level-box-card mb-3';
+        var tituloCorto = String(n.titulo || '').replace(/^nivel\s*\d+\s*[:.\-]?\s*/i, '');
+        caja.innerHTML =
+          '<p class="text-muted small font-weight-bold mb-2">NIVEL ' + n.numero_nivel + ': ' + esc(tituloCorto) + '</p>' +
+          '<div class="text-center mb-3 bg-light p-2 rounded">' +
+            '<img src="' + esc(n.imagen || curso.imagen || 'curso.png') + '" class="img-fluid rounded shadow-sm" style="max-height: 220px; width: 100%; object-fit: cover;" alt="' + esc(n.titulo || '') + '" onerror="this.src=\'WhiteArt.png\'">' +
+          '</div>' +
+          '<div class="d-flex align-items-center justify-content-between flex-wrap bg-light p-3 rounded-pill border">' +
+            '<div>' +
+              '<h5 class="font-weight-bold mb-0" style="color: #2563eb; font-size: 0.95rem;">' + esc(n.titulo || '') + '</h5>' +
+              '<small class="text-success font-weight-bold">' + esc(curso.costo_total_fmt || money(curso.costo_total)) + '</small>' +
+            '</div>' +
+            '<div>' +
+              '<a href="editarCurso.html?id=' + curso.id + '" class="btn-editar-nivel shadow-sm">' +
+                '<i class="fa fa-edit mr-1"></i> Editar Nivel</a>' +
+            '</div>' +
+          '</div>';
+        tituloNiveles.parentNode.appendChild(caja);
+      });
+    }
+
+    // Opiniones de alumnos.
+    var lista = document.getElementById('listaComentarios');
+    if (lista) {
+      lista.innerHTML = comentarios.length ? comentarios.map(function (c) {
+        var texto = c.eliminado ? (c.leyenda_sustituta || 'Comentario retirado por moderacion') : c.comentario;
+        return '<div class="d-flex align-items-start mb-3 pb-3 border-bottom">' +
+          '<img src="' + esc(avatar(c.foto_autor)) + '" class="comment-user-avatar mr-3 shadow-sm" alt="' + esc(c.autor || '') + '" onerror="this.src=\'anne.jpg\'">' +
+          '<div class="flex-grow-1">' +
+            '<div class="d-flex justify-content-between align-items-center w-100 mb-1">' +
+              '<h6 class="font-weight-bold mb-0" style="font-size: 0.9rem; color: #008394;">' + esc(c.autor || '') + '</h6>' +
+              '<div class="d-flex align-items-center">' +
+                '<small class="text-muted mr-2" style="font-size: 0.75rem;">' + esc(c.fecha_creacion_fmt || '') + '</small>' +
+                '<div class="dropdown">' +
+                  '<button class="btn btn-sm p-0 bg-transparent border-0" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="outline: none;">' +
+                    '<img src="puntos.png" alt="Opciones" style="width: 16px; height: 16px; object-fit: contain;">' +
+                  '</button>' +
+                  '<div class="dropdown-menu dropdown-menu-right shadow-sm border-0" style="font-size: 0.8rem;">' +
+                    '<a class="dropdown-item py-1 text-danger" href="#" onclick="WA.reportarComentario(' + c.id + ', this); return false;">' +
+                      '<i class="fa fa-flag mr-1"></i> Reportar Comentario</a>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<p class="text-dark small mb-0 bg-light p-2 rounded border">' + esc(texto) + ' <span class="text-warning ml-1">' + estrellas(c.calificacion) + '</span></p>' +
+          '</div>' +
+        '</div>';
+      }).join('') : '<p class="text-muted text-center mb-0">Aun no hay opiniones de alumnos en este curso.</p>';
+    }
   }
+  initDetalleInstructor.preservaDiseno = true;
 
   // ---------- Kardex del estudiante ----------
   async function initKardex() {
@@ -1719,6 +1802,28 @@
         var r = await Api.adminBloquear(id, activo);
         mostrarToast(r.mensaje || 'Usuario actualizado.');
         initAdmin();
+      } catch (e) { apiError(e); }
+    },
+    async reportarComentario(id, el) {
+      var data = await waModal({
+        title: 'Reportar comentario',
+        bodyHtml:
+          '<div class="form-group mb-0"><label class="small font-weight-bold">Motivo del reporte *</label>' +
+          '<input name="motivo" class="form-control" placeholder="Ej. Lenguaje ofensivo" required></div>',
+        okLabel: 'Reportar',
+        danger: true,
+        collect: true
+      });
+      if (!data) return;
+      if (!String(data.motivo || '').trim()) { mostrarToast('El motivo es obligatorio.', 'info'); return; }
+      try {
+        var r = await Api.reportarComentario(id, data.motivo);
+        if (el) {
+          el.classList.add('disabled');
+          el.innerHTML = '<i class="fa fa-check mr-1"></i> Reportado';
+          el.style.pointerEvents = 'none';
+        }
+        mostrarToast(r.mensaje || 'Comentario reportado al administrador.');
       } catch (e) { apiError(e); }
     },
 
