@@ -12,6 +12,16 @@ final class Router
 {
     private array $routes = [];
     private array $middlewares = [];
+    private ?Container $container = null;
+
+    /**
+     * Inyeccion de dependencias: si se define un contenedor, los controladores
+     * se construyen con sus dependencias en lugar de usar `new` directo.
+     */
+    public function setContainer(Container $container): void
+    {
+        $this->container = $container;
+    }
 
     public function get(string $path, array|callable $handler, array $middlewares = []): void
     {
@@ -100,7 +110,9 @@ final class Router
 
             if (is_array($handler)) {
                 [$class, $action] = $handler;
-                $controller = new $class();
+                $controller = $this->container
+                    ? $this->container->make($class)
+                    : new $class();
 
                 echo $controller->$action($params);
                 return;

@@ -65,8 +65,9 @@ final class Publicacion
                 INNER JOIN usuarios u ON u.id = p.usuario_id
                 LEFT JOIN categorias c ON c.id = p.categoria_id
                 WHERE p.es_publico = 1
-                  AND (LOWER(p.titulo) LIKE LOWER(:q) OR LOWER(p.descripcion) LIKE LOWER(:q) OR LOWER(u.nombre) LIKE LOWER(:q))";
-        $params = [':q' => '%' . $q . '%'];
+                  AND (LOWER(p.titulo) LIKE LOWER(:q_titulo) OR LOWER(p.descripcion) LIKE LOWER(:q_descripcion) OR LOWER(u.nombre) LIKE LOWER(:q_nombre))";
+        $texto = '%' . $q . '%';
+        $params = [':q_titulo' => $texto, ':q_descripcion' => $texto, ':q_nombre' => $texto];
 
         if ($categoriaId !== null) {
             $sql .= " AND p.categoria_id = :cat";

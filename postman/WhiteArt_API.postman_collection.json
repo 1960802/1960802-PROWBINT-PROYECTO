@@ -1,288 +1,2051 @@
 {
-	"info": {
-		"name": "WhiteArt API - Segunda Entrega",
-		"description": "Coleccion sincronizada con el contrato. Incluye Auth, Perfil, Publicaciones, Categorias, Admin, PayPal (API de terceros).",
-		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-	},
-	"item": [
-		{
-			"name": "Auth",
-			"item": [
-				{
-					"name": "Registro",
-					"request": {
-						"method": "POST",
-						"header": [
-							{"key": "Content-Type", "value": "application/json"}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"nombre\": \"Juan\",\n  \"apellido\": \"Perez\",\n  \"email\": \"juan.perez@test.com\",\n  \"password\": \"Passw0rd!\",\n  \"password_confirmacion\": \"Passw0rd!\",\n  \"rol\": \"estudiante\"\n}"
-						},
-						"url": {"raw": "{{BASE_URL}}/api/auth/registro", "host": ["{{BASE_URL}}"], "path": ["api", "auth", "registro"]}
-					}
-				},
-				{
-					"name": "Login",
-					"request": {
-						"method": "POST",
-						"header": [
-							{"key": "Content-Type", "value": "application/json"}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"email\": \"admin@whiteart.test\",\n  \"password\": \"WhiteArt123!\"\n}"
-						},
-						"url": {"raw": "{{BASE_URL}}/api/auth/login", "host": ["{{BASE_URL}}"], "path": ["api", "auth", "login"]}
-					}
-				},
-				{
-					"name": "Login con Google",
-					"request": {
-						"method": "POST",
-						"header": [
-							{"key": "Content-Type", "value": "application/json"}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"credential\": \"TOKEN_ID_DE_GOOGLE\"\n}"
-						},
-						"url": {"raw": "{{BASE_URL}}/api/auth/google", "host": ["{{BASE_URL}}"], "path": ["api", "auth", "google"]}
-					}
-				},
-				{
-					"name": "Yo (sesion activa)",
-					"request": {
-						"method": "GET",
-						"url": {"raw": "{{BASE_URL}}/api/auth/yo", "host": ["{{BASE_URL}}"], "path": ["api", "auth", "yo"]}
-					}
-				},
-				{
-					"name": "Logout",
-					"request": {
-						"method": "POST",
-						"url": {"raw": "{{BASE_URL}}/api/auth/logout", "host": ["{{BASE_URL}}"], "path": ["api", "auth", "logout"]}
-					}
-				}
-			]
-		},
-		{
-			"name": "Perfil",
-			"item": [
-				{
-					"name": "Ver perfil",
-					"request": {
-						"method": "GET",
-						"url": {"raw": "{{BASE_URL}}/api/perfil", "host": ["{{BASE_URL}}"], "path": ["api", "perfil"]}
-					}
-				},
-				{
-					"name": "Actualizar perfil (JSON)",
-					"request": {
-						"method": "POST",
-						"header": [
-							{"key": "Content-Type", "value": "application/json"}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"nombre\": \"Juan Carlos\",\n  \"biografia\": \"Artista digital\"\n}"
-						},
-						"url": {"raw": "{{BASE_URL}}/api/perfil/actualizar", "host": ["{{BASE_URL}}"], "path": ["api", "perfil", "actualizar"]}
-					}
-				}
-			]
-		},
-		{
-			"name": "Publicaciones",
-			"item": [
-				{
-					"name": "Feed publico",
-					"request": {
-						"method": "GET",
-						"url": {"raw": "{{BASE_URL}}/api/publicaciones/feed", "host": ["{{BASE_URL}}"], "path": ["api", "publicaciones", "feed"]}
-					}
-				},
-				{
-					"name": "Mis publicaciones",
-					"request": {
-						"method": "GET",
-						"url": {"raw": "{{BASE_URL}}/api/publicaciones/mis", "host": ["{{BASE_URL}}"], "path": ["api", "publicaciones", "mis"]}
-					}
-				},
-				{
-					"name": "Buscar publicaciones",
-					"request": {
-						"method": "GET",
-						"url": {
-							"raw": "{{BASE_URL}}/api/publicaciones/buscar?q=arte",
-							"host": ["{{BASE_URL}}"],
-							"path": ["api", "publicaciones", "buscar"],
-							"query": [{"key": "q", "value": "arte"}]
-						}
-					}
-				},
-				{
-					"name": "Crear publicacion (FormData)",
-					"request": {
-						"method": "POST",
-						"body": {
-							"mode": "formdata",
-							"formdata": [
-								{"key": "titulo", "value": "Mi primer dibujo", "type": "text"},
-								{"key": "descripcion", "value": "Creado con amor", "type": "text"},
-								{"key": "categoria_id", "value": "1", "type": "text"},
-								{"key": "es_publico", "value": "1", "type": "text"},
-								{"key": "imagen", "type": "file", "src": []}
-							]
-						},
-						"url": {"raw": "{{BASE_URL}}/api/publicaciones/crear", "host": ["{{BASE_URL}}"], "path": ["api", "publicaciones", "crear"]}
-					}
-				}
-			]
-		},
-		{
-			"name": "Categorias",
-			"item": [
-				{
-					"name": "Listar categorias",
-					"request": {
-						"method": "GET",
-						"url": {"raw": "{{BASE_URL}}/api/categorias", "host": ["{{BASE_URL}}"], "path": ["api", "categorias"]}
-					}
-				}
-			]
-		},
-		{
-			"name": "PayPal (API de terceros)",
-			"item": [
-				{
-					"name": "Crear orden",
-					"request": {
-						"method": "POST",
-						"header": [
-							{"key": "Content-Type", "value": "application/json"}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"monto\": 9.99,\n  \"curso\": \"Curso de Arte Digital\"\n}"
-						},
-						"url": {"raw": "{{BASE_URL}}/api/paypal/crear-orden", "host": ["{{BASE_URL}}"], "path": ["api", "paypal", "crear-orden"]}
-					}
-				},
-				{
-					"name": "Capturar orden",
-					"request": {
-						"method": "POST",
-						"header": [
-							{"key": "Content-Type", "value": "application/json"}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"orderID\": \"DEMO-XXXXXXXX\"\n}"
-						},
-						"url": {"raw": "{{BASE_URL}}/api/paypal/capturar", "host": ["{{BASE_URL}}"], "path": ["api", "paypal", "capturar"]}
-					}
-				}
-			]
-		},
-		{
-			"name": "Cursos (kardex y progreso)",
-			"item": [
-				{
-					"name": "Obtener kardex",
-					"request": {
-						"method": "GET",
-						"url": {"raw": "{{BASE_URL}}/api/cursos/kardex", "host": ["{{BASE_URL}}"], "path": ["api", "cursos", "kardex"]}
-					}
-				},
-				{
-					"name": "Guardar progreso",
-					"request": {
-						"method": "POST",
-						"header": [
-							{"key": "Content-Type", "value": "application/json"}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"id_curso\": 1,\n  \"id_nivel\": 1\n}"
-						},
-						"url": {"raw": "{{BASE_URL}}/api/cursos/completar", "host": ["{{BASE_URL}}"], "path": ["api", "cursos", "completar"]}
-					}
-				}
-			]
-		},
-		{
-			"name": "Mensajes (chat alumno-instructor)",
-			"item": [
-				{
-					"name": "Obtener conversacion",
-					"request": {
-						"method": "GET",
-						"url": {"raw": "{{BASE_URL}}/api/mensajes/conversacion?id_destinatario=2", "host": ["{{BASE_URL}}"], "path": ["api", "mensajes", "conversacion"], "query": [{"key": "id_destinatario", "value": "2"}]}
-					}
-				},
-				{
-					"name": "Enviar mensaje",
-					"request": {
-						"method": "POST",
-						"header": [
-							{"key": "Content-Type", "value": "application/json"}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"id_destinatario\": 2,\n  \"mensaje\": \"Hola maestro, tengo una duda del curso\"\n}"
-						},
-						"url": {"raw": "{{BASE_URL}}/api/mensajes/enviar", "host": ["{{BASE_URL}}"], "path": ["api", "mensajes", "enviar"]}
-					}
-				}
-			]
-		},
-		{
-			"name": "Admin (solo administrador)",
-			"item": [
-				{
-					"name": "Listar usuarios",
-					"request": {
-						"method": "GET",
-						"url": {"raw": "{{BASE_URL}}/api/admin/usuarios", "host": ["{{BASE_URL}}"], "path": ["api", "admin", "usuarios"]}
-					}
-				},
-				{
-					"name": "Bloquear/Activar usuario",
-					"request": {
-						"method": "POST",
-						"header": [
-							{"key": "Content-Type", "value": "application/json"}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"usuario_id\": 2,\n  \"activo\": 0\n}"
-						},
-						"url": {"raw": "{{BASE_URL}}/api/admin/usuarios/bloquear", "host": ["{{BASE_URL}}"], "path": ["api", "admin", "usuarios", "bloquear"]}
-					}
-				},
-				{
-					"name": "Crear categoria",
-					"request": {
-						"method": "POST",
-						"header": [
-							{"key": "Content-Type", "value": "application/json"}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"nombre\": \"Escultura\",\n  \"descripcion\": \"Obras tridimensionales\"\n}"
-						},
-						"url": {"raw": "{{BASE_URL}}/api/admin/categorias", "host": ["{{BASE_URL}}"], "path": ["api", "admin", "categorias"]}
-					}
-				}
-			]
-		}
-	],
-	"variable": [
-		{
-			"key": "BASE_URL",
-			"value": "http://localhost/whiteart/PRIMER%20AVANCE",
-			"type": "string"
-		}
-	]
+    "info": {
+        "name": "WhiteArt API - Entrega Final",
+        "description": "API propia del portal WhiteArt (PHP MVC/POO).\n\nTodas las peticiones entran por api/index.php con el parametro route, por ejemplo:\nGET {{BASE_URL}}/api/index.php?route=cursos\n\nLa autenticacion es por sesion (cookie). Ejecuta primero 'Login' y Postman conservara la cookie.\nVariable de coleccion: BASE_URL (por defecto http://localhost/whiteart/PRIMER%20AVANCE).\nRespuesta estandar: { ok, mensaje, data } y errores { ok:false, codigo, mensaje }.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Auth",
+            "item": [
+                {
+                    "name": "Registro (JSON)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=auth/registro",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "auth/registro"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre\": \"Juan\",\n    \"apellido\": \"Perez\",\n    \"email\": \"juan.perez@test.com\",\n    \"password\": \"Passw0rd!\",\n    \"password_confirmacion\": \"Passw0rd!\"\n}"
+                        },
+                        "description": "El rol siempre es estudiante. Para subir foto usa FormData con foto_perfil."
+                    }
+                },
+                {
+                    "name": "Registro (FormData con foto)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=auth/registro",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "auth/registro"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "nombre",
+                                    "value": "Juan",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "apellido",
+                                    "value": "Perez",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "email",
+                                    "value": "juan.perez@test.com",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "password",
+                                    "value": "Passw0rd!",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "password_confirmacion",
+                                    "value": "Passw0rd!",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "foto_perfil",
+                                    "type": "file",
+                                    "src": []
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=auth/login",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "auth/login"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"admin@whiteart.test\",\n    \"password\": \"WhiteArt123!\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Login con Google",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=auth/google",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "auth/google"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"credential\": \"TOKEN_ID_DE_GOOGLE\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Yo (sesion activa)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=auth/yo",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "auth/yo"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Logout",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=auth/logout",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "auth/logout"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ],
+            "description": "Registro, inicio/cierre de sesion y sesion activa."
+        },
+        {
+            "name": "Perfil",
+            "item": [
+                {
+                    "name": "Ver perfil",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=perfil",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "perfil"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Actualizar perfil (JSON)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=perfil/actualizar",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "perfil/actualizar"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre\": \"Angel\",\n    \"apellido\": \"Jimenez\",\n    \"email\": \"angel13@gmail.com\",\n    \"biografia\": \"Artista digital\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Actualizar perfil (FormData con foto)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=perfil/actualizar",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "perfil/actualizar"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "nombre",
+                                    "value": "Angel",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "biografia",
+                                    "value": "Artista digital",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "foto_perfil",
+                                    "type": "file",
+                                    "src": []
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Resumen del perfil",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=perfil/resumen",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "perfil/resumen"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Cursos completados / diplomas",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=perfil/completados",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "perfil/completados"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Cursos con me gusta",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=perfil/likes",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "perfil/likes"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Comentarios que he dejado",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=perfil/comentarios",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "perfil/comentarios"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ],
+            "description": "Datos del usuario conectado, diplomas, me gusta y comentarios."
+        },
+        {
+            "name": "Categorias",
+            "item": [
+                {
+                    "name": "Listar categorias",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=categorias",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "categorias"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ],
+            "description": "Catalogo publico de categorias activas."
+        },
+        {
+            "name": "Cursos, niveles y progreso",
+            "item": [
+                {
+                    "name": "Listar cursos (filtros)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=cursos&q=Animacion&categoria_id=4&precio_min=50&precio_max=300&fecha_desde=2026-01-01&fecha_hasta=2026-12-31&limite=20",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "cursos"
+                                },
+                                {
+                                    "key": "q",
+                                    "value": "Animacion"
+                                },
+                                {
+                                    "key": "categoria_id",
+                                    "value": "4"
+                                },
+                                {
+                                    "key": "precio_min",
+                                    "value": "50"
+                                },
+                                {
+                                    "key": "precio_max",
+                                    "value": "300"
+                                },
+                                {
+                                    "key": "fecha_desde",
+                                    "value": "2026-01-01"
+                                },
+                                {
+                                    "key": "fecha_hasta",
+                                    "value": "2026-12-31"
+                                },
+                                {
+                                    "key": "limite",
+                                    "value": "20"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Detalle de curso",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=cursos/detalle&id=2",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "cursos/detalle"
+                                },
+                                {
+                                    "key": "id",
+                                    "value": "2"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Niveles del curso",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=cursos/niveles&id_curso=2",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "cursos/niveles"
+                                },
+                                {
+                                    "key": "id_curso",
+                                    "value": "2"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Crear curso",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=cursos/crear",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "cursos/crear"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"titulo\": \"Curso nuevo\",\n    \"descripcion\": \"Descripcion del curso\",\n    \"costo_total\": 150,\n    \"id_categoria\": 1,\n    \"num_niveles\": 2,\n    \"niveles\": [\n        {\n            \"numero_nivel\": 1,\n            \"titulo\": \"Nivel uno\",\n            \"contenido_texto\": \"Contenido del nivel uno\"\n        },\n        {\n            \"numero_nivel\": 2,\n            \"titulo\": \"Nivel dos\",\n            \"contenido_texto\": \"Contenido del nivel dos\"\n        }\n    ]\n}"
+                        },
+                        "description": "Instructor o administrador. Acepta JSON o FormData (con imagen de portada)."
+                    }
+                },
+                {
+                    "name": "Actualizar curso",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=cursos/actualizar",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "cursos/actualizar"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id_curso\": 2,\n    \"titulo\": \"Curso Animacion 2D y 3D\",\n    \"descripcion\": \"Descripcion actualizada\",\n    \"costo_total\": 120,\n    \"id_categoria\": 4\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Dar de baja (logica)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=cursos/eliminar",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "cursos/eliminar"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id_curso\": 2\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Crear nivel",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=cursos/niveles/crear",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "cursos/niveles/crear"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id_curso\": 2,\n    \"numero_nivel\": 3,\n    \"titulo\": \"Nivel tres\",\n    \"contenido_texto\": \"Contenido del nivel tres\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Actualizar nivel",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=cursos/niveles/actualizar",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "cursos/niveles/actualizar"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id_curso\": 2,\n    \"id_nivel\": 3,\n    \"titulo\": \"Nivel tres editado\",\n    \"contenido_texto\": \"Nuevo contenido\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Eliminar nivel",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=cursos/niveles/eliminar",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "cursos/niveles/eliminar"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id_curso\": 2,\n    \"id_nivel\": 3\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Inscribirse a un curso",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=cursos/inscribir",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "cursos/inscribir"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id_curso\": 2\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Completar nivel",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=cursos/completar",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "cursos/completar"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id_curso\": 2,\n    \"id_nivel\": 3\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Kardex del alumno",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=cursos/kardex",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "cursos/kardex"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Certificado",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=cursos/certificado&id_curso=2",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "cursos/certificado"
+                                },
+                                {
+                                    "key": "id_curso",
+                                    "value": "2"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Alternar me gusta",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=cursos/like",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "cursos/like"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id_curso\": 2\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Mis cursos favoritos",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=cursos/favoritos",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "cursos/favoritos"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ],
+            "description": "CRUD de cursos y niveles, inscripcion, avance y certificado."
+        },
+        {
+            "name": "Panel del instructor",
+            "item": [
+                {
+                    "name": "Dashboard del instructor",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=instructor/dashboard",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "instructor/dashboard"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Kardex de alumnos",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=instructor/kardex",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "instructor/kardex"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Ventas - vista resumen",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=instructor/ventas&vista=resumen",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "instructor/ventas"
+                                },
+                                {
+                                    "key": "vista",
+                                    "value": "resumen"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Ventas - vista detalle",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=instructor/ventas&vista=detalle&desde=2026-01-01&hasta=2026-12-31",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "instructor/ventas"
+                                },
+                                {
+                                    "key": "vista",
+                                    "value": "detalle"
+                                },
+                                {
+                                    "key": "desde",
+                                    "value": "2026-01-01"
+                                },
+                                {
+                                    "key": "hasta",
+                                    "value": "2026-12-31"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ],
+            "description": "Dashboard, kardex de alumnos y ventas del instructor conectado."
+        },
+        {
+            "name": "Comentarios y calificaciones",
+            "item": [
+                {
+                    "name": "Comentarios de un curso",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=comentarios&id_curso=2",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "comentarios"
+                                },
+                                {
+                                    "key": "id_curso",
+                                    "value": "2"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Mis comentarios",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=comentarios/mios",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "comentarios/mios"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Crear comentario",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=comentarios/crear",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "comentarios/crear"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id_curso\": 2,\n    \"calificacion\": 5,\n    \"comentario\": \"Excelente curso, muy claro.\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Reportar comentario",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=comentarios/reportar",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "comentarios/reportar"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"comentario_id\": 1,\n    \"motivo\": \"Lenguaje inapropiado\"\n}"
+                        }
+                    }
+                }
+            ],
+            "description": "Opiniones, promedio de calificacion y reportes."
+        },
+        {
+            "name": "Pagos (multiples formas)",
+            "item": [
+                {
+                    "name": "Registrar pago - transferencia",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=pagos/registrar",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "pagos/registrar"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id_curso\": 2,\n    \"metodo_pago\": \"transferencia\",\n    \"referencia\": \"REF-TRANSFER-001\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Registrar pago - tarjeta",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=pagos/registrar",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "pagos/registrar"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id_curso\": 2,\n    \"metodo_pago\": \"tarjeta\",\n    \"referencia\": \"AUTH-4242\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Mis compras",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=pagos/mis",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "pagos/mis"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "PayPal - crear orden",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=paypal/crear-orden",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "paypal/crear-orden"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id_curso\": 2\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "PayPal - capturar orden",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=paypal/capturar",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "paypal/capturar"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"orderID\": \"{{PAYPAL_ORDER_ID}}\",\n    \"id_curso\": 2\n}"
+                        }
+                    }
+                }
+            ],
+            "description": "Transferencia, tarjeta simulada y PayPal Orders v2."
+        },
+        {
+            "name": "Mensajes privados",
+            "item": [
+                {
+                    "name": "Conversacion",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=mensajes/conversacion&id_destinatario=2",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "mensajes/conversacion"
+                                },
+                                {
+                                    "key": "id_destinatario",
+                                    "value": "2"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Enviar mensaje (texto)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=mensajes/enviar",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "mensajes/enviar"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id_destinatario\": 2,\n    \"mensaje\": \"Hola maestro, tengo una duda del curso.\",\n    \"id_curso\": 2\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Enviar mensaje (imagen)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=mensajes/enviar",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "mensajes/enviar"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "id_destinatario",
+                                    "value": "2",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "mensaje",
+                                    "value": "Imagen adjunta",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "imagen",
+                                    "type": "file",
+                                    "src": []
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Contactos",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=mensajes/contactos",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "mensajes/contactos"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Marcar como leido",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=mensajes/marcar-leido",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "mensajes/marcar-leido"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id_destinatario\": 2\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Mensajes no leidos",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=mensajes/no-leidos",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "mensajes/no-leidos"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ],
+            "description": "Chat alumno-instructor con texto e imagenes."
+        },
+        {
+            "name": "Reportes",
+            "item": [
+                {
+                    "name": "Kardex del alumno",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=reportes/kardex&id_estudiante=7",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "reportes/kardex"
+                                },
+                                {
+                                    "key": "id_estudiante",
+                                    "value": "7"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Ventas del instructor - resumen",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=reportes/ventas-instructor&vista=resumen",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "reportes/ventas-instructor"
+                                },
+                                {
+                                    "key": "vista",
+                                    "value": "resumen"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Ventas del instructor - detalle",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=reportes/ventas-instructor&vista=detalle&desde=2026-01-01&hasta=2026-12-31",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "reportes/ventas-instructor"
+                                },
+                                {
+                                    "key": "vista",
+                                    "value": "detalle"
+                                },
+                                {
+                                    "key": "desde",
+                                    "value": "2026-01-01"
+                                },
+                                {
+                                    "key": "hasta",
+                                    "value": "2026-12-31"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Reporte de usuarios (admin)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=reportes/usuarios&tipo=instructor&q=Mateo",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "reportes/usuarios"
+                                },
+                                {
+                                    "key": "tipo",
+                                    "value": "instructor"
+                                },
+                                {
+                                    "key": "q",
+                                    "value": "Mateo"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ],
+            "description": "Kardex, ventas y usuarios con filtros y formato de moneda/fecha."
+        },
+        {
+            "name": "Administrador",
+            "item": [
+                {
+                    "name": "Listar usuarios",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=admin/usuarios",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "admin/usuarios"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Bloquear / desbloquear usuario",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=admin/usuarios/bloquear",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "admin/usuarios/bloquear"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"usuario_id\": 7,\n    \"activo\": 0\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Listar categorias (todas)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=admin/categorias&incluir_inactivas=1",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "admin/categorias"
+                                },
+                                {
+                                    "key": "incluir_inactivas",
+                                    "value": "1"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Crear categoria",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=admin/categorias",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "admin/categorias"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre\": \"Escultura\",\n    \"descripcion\": \"Obras tridimensionales\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Editar categoria",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=admin/categorias/actualizar",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "admin/categorias/actualizar"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"categoria_id\": 10,\n    \"nombre\": \"Escultura\",\n    \"descripcion\": \"Obras tridimensionales y modelado\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Eliminar categoria",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=admin/categorias/eliminar",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "admin/categorias/eliminar"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"categoria_id\": 10\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Comentarios reportados",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=admin/comentarios/reportados",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "admin/comentarios/reportados"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Eliminar comentario con causa y leyenda",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=admin/comentarios/eliminar",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "admin/comentarios/eliminar"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"comentario_id\": 1,\n    \"causa\": \"Lenguaje ofensivo\",\n    \"leyenda\": \"Comentario retirado por moderacion\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Reporte de usuarios (admin)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=admin/reporte-usuarios&tipo=estudiante&q=angel",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "admin/reporte-usuarios"
+                                },
+                                {
+                                    "key": "tipo",
+                                    "value": "estudiante"
+                                },
+                                {
+                                    "key": "q",
+                                    "value": "angel"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ],
+            "description": "Solo rol administrador: usuarios, categorias y moderacion."
+        },
+        {
+            "name": "Publicaciones",
+            "item": [
+                {
+                    "name": "Feed publico",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=publicaciones/feed",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "publicaciones/feed"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Mis publicaciones",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=publicaciones/mis",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "publicaciones/mis"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Buscar publicaciones",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=publicaciones/buscar&q=arte",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "publicaciones/buscar"
+                                },
+                                {
+                                    "key": "q",
+                                    "value": "arte"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Crear publicacion",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{BASE_URL}}/api/index.php?route=publicaciones/crear",
+                            "host": [
+                                "{{BASE_URL}}"
+                            ],
+                            "path": [
+                                "api",
+                                "index.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "route",
+                                    "value": "publicaciones/crear"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "titulo",
+                                    "value": "Mi primer dibujo",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "descripcion",
+                                    "value": "Creado con amor",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "categoria_id",
+                                    "value": "1",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "es_publico",
+                                    "value": "1",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "imagen",
+                                    "type": "file",
+                                    "src": []
+                                }
+                            ]
+                        }
+                    }
+                }
+            ],
+            "description": "Galeria publica de trabajos de la comunidad."
+        }
+    ],
+    "variable": [
+        {
+            "key": "BASE_URL",
+            "value": "http://localhost/whiteart/PRIMER%20AVANCE",
+            "type": "string"
+        },
+        {
+            "key": "PAYPAL_ORDER_ID",
+            "value": "DEMO-XXXXXXXX",
+            "type": "string"
+        }
+    ]
 }

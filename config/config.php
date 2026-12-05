@@ -9,7 +9,7 @@ use App\Core\Env;
 
 // Ruta base del proyecto (sirve para construir URLs de archivos subidos).
 $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
-$basePath   = rtrim(dirname(dirname($scriptName)), '/');
+$basePath   = rtrim(str_replace('\\', '/', dirname(dirname($scriptName))), '/');
 $uploadsUrl = ($basePath === '' || $basePath === '/' ? '' : $basePath) . '/public/uploads';
 
 return [

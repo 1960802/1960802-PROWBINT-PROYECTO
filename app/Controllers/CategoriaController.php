@@ -7,10 +7,19 @@ use App\Models\Categoria;
 
 final class CategoriaController
 {
+    private Categoria $categorias;
+
+    public function __construct(Categoria $categorias)
+    {
+        $this->categorias = $categorias;
+    }
+
     public function listar(): string
     {
-        $cats = (new Categoria())->todas();
+        $incluirInactivas = !empty($_GET['incluir_inactivas']);
 
-        return Response::ok(['categorias' => $cats]);
+        return Response::ok([
+            'categorias' => $this->categorias->todas($incluirInactivas),
+        ]);
     }
 }

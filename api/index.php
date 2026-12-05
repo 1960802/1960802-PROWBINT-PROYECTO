@@ -4,6 +4,7 @@ require_once dirname(__DIR__) . '/app/Core/Env.php';
 require_once dirname(__DIR__) . '/app/Core/Config.php';
 require_once dirname(__DIR__) . '/app/Core/Database.php';
 require_once dirname(__DIR__) . '/app/Core/HttpException.php';
+require_once dirname(__DIR__) . '/app/Core/Container.php';
 require_once dirname(__DIR__) . '/app/Core/Router.php';
 
 require_once dirname(__DIR__) . '/app/Middleware/CorsMiddleware.php';
@@ -17,6 +18,8 @@ require_once dirname(__DIR__) . '/app/Models/Usuario.php';
 require_once dirname(__DIR__) . '/app/Models/Publicacion.php';
 require_once dirname(__DIR__) . '/app/Models/Categoria.php';
 require_once dirname(__DIR__) . '/app/Models/Curso.php';
+require_once dirname(__DIR__) . '/app/Models/Comentario.php';
+require_once dirname(__DIR__) . '/app/Models/Compra.php';
 require_once dirname(__DIR__) . '/app/Models/Mensaje.php';
 
 require_once dirname(__DIR__) . '/app/Controllers/AuthController.php';
@@ -25,13 +28,17 @@ require_once dirname(__DIR__) . '/app/Controllers/PublicacionController.php';
 require_once dirname(__DIR__) . '/app/Controllers/CategoriaController.php';
 require_once dirname(__DIR__) . '/app/Controllers/AdminController.php';
 require_once dirname(__DIR__) . '/app/Controllers/PayPalController.php';
+require_once dirname(__DIR__) . '/app/Controllers/PagoController.php';
 require_once dirname(__DIR__) . '/app/Controllers/CursoController.php';
+require_once dirname(__DIR__) . '/app/Controllers/ComentarioController.php';
+require_once dirname(__DIR__) . '/app/Controllers/ReporteController.php';
 require_once dirname(__DIR__) . '/app/Controllers/MensajeController.php';
 
 require_once dirname(__DIR__) . '/app/Services/PayPalService.php';
 
 use App\Core\Env;
 use App\Core\Config;
+use App\Core\Container;
 use App\Core\HttpException;
 use App\Core\Router;
 use App\Middleware\AuthMiddleware;
@@ -41,7 +48,10 @@ use App\Controllers\PublicacionController;
 use App\Controllers\CategoriaController;
 use App\Controllers\AdminController;
 use App\Controllers\PayPalController;
+use App\Controllers\PagoController;
 use App\Controllers\CursoController;
+use App\Controllers\ComentarioController;
+use App\Controllers\ReporteController;
 use App\Controllers\MensajeController;
 
 Env::load(dirname(__DIR__) . '/.env');
@@ -71,36 +81,92 @@ if (Config::get('app.debug')) {
 
 $router = new Router();
 
+// Inyeccion de dependencias: el contenedor construye los controladores
+// resolviendo sus dependencias por constructor.
+$container = new Container();
+$router->setContainer($container);
+
 $router->post('auth/registro', [AuthController::class, 'registro']);
 $router->post('auth/login',    [AuthController::class, 'login']);
 $router->post('auth/google',   [AuthController::class, 'google']);
 $router->post('auth/logout',   [AuthController::class, 'logout']);
 $router->get('auth/yo',        [AuthController::class, 'yo']);
 
-$router->get('perfil',        [PerfilController::class, 'ver'],        [new AuthMiddleware()]);
-$router->post('perfil/actualizar', [PerfilController::class, 'actualizar'], [new AuthMiddleware()]);
+// --- Perfil ---
+$router->get('perfil',             [PerfilController::class, 'ver'],          [new AuthMiddleware()]);
+$router->post('perfil/actualizar', [PerfilController::class, 'actualizar'],   [new AuthMiddleware()]);
+$router->get('perfil/resumen',     [PerfilController::class, 'resumen'],      [new AuthMiddleware()]);
+$router->get('perfil/completados', [PerfilController::class, 'completados'],  [new AuthMiddleware()]);
+$router->get('perfil/likes',       [PerfilController::class, 'likes'],        [new AuthMiddleware()]);
+$router->get('perfil/comentarios', [PerfilController::class, 'comentarios'],  [new AuthMiddleware()]);
 
-$router->get('publicaciones/feed',      [PublicacionController::class, 'feed']);
-$router->get('publicaciones/mis',       [PublicacionController::class, 'misPublicaciones'], [new AuthMiddleware()]);
-$router->post('publicaciones/crear',    [PublicacionController::class, 'crear'], [new AuthMiddleware()]);
-$router->get('publicaciones/buscar',    [PublicacionController::class, 'buscar']);
+// --- Publicaciones ---
+$router->get('publicaciones/feed',   [PublicacionController::class, 'feed']);
+$router->get('publicaciones/mis',    [PublicacionController::class, 'misPublicaciones'], [new AuthMiddleware()]);
+$router->post('publicaciones/crear', [PublicacionController::class, 'crear'], [new AuthMiddleware()]);
+$router->get('publicaciones/buscar', [PublicacionController::class, 'buscar']);
 
+// --- Categorias (publicas) ---
 $router->get('categorias', [CategoriaController::class, 'listar']);
 
-$router->post('paypal/crear-orden',  [PayPalController::class, 'crearOrden'],  [new AuthMiddleware()]);
-$router->post('paypal/capturar',     [PayPalController::class, 'capturarOrden'], [new AuthMiddleware()]);
+// --- Cursos / niveles / progreso ---
+$router->get('cursos',                     [CursoController::class, 'listar']);
+$router->get('cursos/detalle',             [CursoController::class, 'detalle']);
+$router->get('cursos/niveles',             [CursoController::class, 'niveles']);
+$router->post('cursos/crear',              [CursoController::class, 'crear'],            [new AuthMiddleware()]);
+$router->post('cursos/actualizar',         [CursoController::class, 'actualizar'],       [new AuthMiddleware()]);
+$router->post('cursos/eliminar',           [CursoController::class, 'eliminar'],         [new AuthMiddleware()]);
+$router->post('cursos/niveles/crear',      [CursoController::class, 'crearNivel'],       [new AuthMiddleware()]);
+$router->post('cursos/niveles/actualizar', [CursoController::class, 'actualizarNivel'], [new AuthMiddleware()]);
+$router->post('cursos/niveles/eliminar',   [CursoController::class, 'eliminarNivel'],    [new AuthMiddleware()]);
+$router->post('cursos/inscribir',          [CursoController::class, 'inscribir'],        [new AuthMiddleware()]);
+$router->post('cursos/completar',          [CursoController::class, 'guardarProgreso'],  [new AuthMiddleware()]);
+$router->get('cursos/kardex',              [CursoController::class, 'obtenerKardex'],    [new AuthMiddleware()]);
+$router->get('cursos/certificado',         [CursoController::class, 'certificado'],      [new AuthMiddleware()]);
+$router->post('cursos/like',               [CursoController::class, 'alternarLike'],     [new AuthMiddleware()]);
+$router->get('cursos/favoritos',           [CursoController::class, 'favoritos'],        [new AuthMiddleware()]);
 
-// --- Cursos (requieren sesion activa) ---
-$router->get('cursos/kardex',      [CursoController::class, 'obtenerKardex'],  [new AuthMiddleware()]);
-$router->post('cursos/completar',  [CursoController::class, 'guardarProgreso'], [new AuthMiddleware()]);
+// --- Panel del instructor ---
+$router->get('instructor/dashboard', [CursoController::class, 'dashboardInstructor'], [new AuthMiddleware()]);
+$router->get('instructor/cursos',    [CursoController::class, 'dashboardInstructor'], [new AuthMiddleware()]);
+$router->get('instructor/kardex',    [CursoController::class, 'kardexInstructor'],     [new AuthMiddleware()]);
+$router->get('instructor/ventas',    [CursoController::class, 'ventasInstructor'],     [new AuthMiddleware()]);
 
-// --- Mensajeria (requiere sesion activa) ---
-$router->get('mensajes/conversacion', [MensajeController::class, 'obtenerConversacion'], [new AuthMiddleware()]);
-$router->post('mensajes/enviar',      [MensajeController::class, 'enviarMensaje'],      [new AuthMiddleware()]);
+// --- Comentarios / calificaciones ---
+$router->get('comentarios',          [ComentarioController::class, 'listar']);
+$router->get('comentarios/mios',     [ComentarioController::class, 'mios'],    [new AuthMiddleware()]);
+$router->post('comentarios/crear',   [ComentarioController::class, 'crear'],   [new AuthMiddleware()]);
+$router->post('comentarios/reportar',[ComentarioController::class, 'reportar'],[new AuthMiddleware()]);
 
-$router->get('admin/usuarios',       [AdminController::class, 'usuarios'],        [new AuthMiddleware(['administrador'])]);
-$router->post('admin/usuarios/bloquear', [AdminController::class, 'bloquear'],   [new AuthMiddleware(['administrador'])]);
-$router->post('admin/categorias',   [AdminController::class, 'crearCategoria'], [new AuthMiddleware(['administrador'])]);
+// --- Pagos (al menos dos formas de pago) ---
+$router->post('pagos/registrar', [PagoController::class, 'registrar'],   [new AuthMiddleware()]);
+$router->get('pagos/mis',        [PagoController::class, 'misCompras'],  [new AuthMiddleware()]);
+
+$router->post('paypal/crear-orden', [PayPalController::class, 'crearOrden'],     [new AuthMiddleware()]);
+$router->post('paypal/capturar',    [PayPalController::class, 'capturarOrden'],  [new AuthMiddleware()]);
+
+// --- Mensajeria privada ---
+$router->get('mensajes/conversacion',  [MensajeController::class, 'obtenerConversacion'], [new AuthMiddleware()]);
+$router->post('mensajes/enviar',       [MensajeController::class, 'enviarMensaje'],      [new AuthMiddleware()]);
+$router->get('mensajes/contactos',     [MensajeController::class, 'contactos'],          [new AuthMiddleware()]);
+$router->post('mensajes/marcar-leido', [MensajeController::class, 'marcarLeido'],        [new AuthMiddleware()]);
+$router->get('mensajes/no-leidos',     [MensajeController::class, 'noLeidos'],           [new AuthMiddleware()]);
+
+// --- Reportes ---
+$router->get('reportes/kardex',            [ReporteController::class, 'kardex'],            [new AuthMiddleware()]);
+$router->get('reportes/ventas-instructor', [ReporteController::class, 'ventasInstructor'],  [new AuthMiddleware()]);
+$router->get('reportes/usuarios',          [ReporteController::class, 'usuarios'],          [new AuthMiddleware(['administrador'])]);
+
+// --- Administrador ---
+$router->get('admin/usuarios',              [AdminController::class, 'usuarios'],              [new AuthMiddleware(['administrador'])]);
+$router->post('admin/usuarios/bloquear',    [AdminController::class, 'bloquear'],             [new AuthMiddleware(['administrador'])]);
+$router->get('admin/categorias',            [AdminController::class, 'categorias'],            [new AuthMiddleware(['administrador'])]);
+$router->post('admin/categorias',           [AdminController::class, 'crearCategoria'],        [new AuthMiddleware(['administrador'])]);
+$router->post('admin/categorias/actualizar',[AdminController::class, 'editarCategoria'],       [new AuthMiddleware(['administrador'])]);
+$router->post('admin/categorias/eliminar',  [AdminController::class, 'eliminarCategoria'],     [new AuthMiddleware(['administrador'])]);
+$router->get('admin/comentarios/reportados',[AdminController::class, 'comentariosReportados'], [new AuthMiddleware(['administrador'])]);
+$router->post('admin/comentarios/eliminar', [AdminController::class, 'eliminarComentario'],     [new AuthMiddleware(['administrador'])]);
+$router->get('admin/reporte-usuarios',      [AdminController::class, 'reporteUsuarios'],       [new AuthMiddleware(['administrador'])]);
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 

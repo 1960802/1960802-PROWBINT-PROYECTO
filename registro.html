@@ -342,7 +342,7 @@
             formData.append('foto_perfil', fotoInput.files[0]);
           }
 
-          const res = await fetch('api/auth/registro', {
+          const res = await fetch('api/index.php?route=auth/registro', {
             method: 'POST',
             credentials: 'include',
             headers: {

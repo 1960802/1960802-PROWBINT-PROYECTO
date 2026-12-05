@@ -151,7 +151,7 @@
         btn.textContent = 'Entrando...';
 
         try {
-          const res = await fetch('api/auth/login', {
+          const res = await fetch('api/index.php?route=auth/login', {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -194,7 +194,7 @@
           return;
         }
         try {
-          const res = await fetch('api/auth/google', {
+          const res = await fetch('api/index.php?route=auth/google', {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
