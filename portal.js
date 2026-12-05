@@ -467,7 +467,7 @@
     var avg = Number(c.calificacion_promedio) || 0;
     var badge = BADGES_CATEGORIA[i % BADGES_CATEGORIA.length];
     var cat = categoriaVisible(c.categoria);
-    var imagen = op.imagen ? op.imagen(c) : (c.foto_maestro ? avatar(c.foto_maestro) : ((op._imagenes && op._imagenes[cat]) || c.imagen || 'curso.png'));
+    var imagen = op.imagen ? op.imagen(c) : ((op._imagenes && op._imagenes[cat]) || c.imagen || 'curso.png');
     var titulo = op.titulo ? op.titulo(c) : (c.nombre_maestro || 'Instructor');
     var subtitulo = op.subtitulo ? op.subtitulo(c) : (c.titulo || '');
     var enlace = op.enlace ? op.enlace(c) : ('detalleCurso.html?id=' + c.id);
@@ -668,8 +668,9 @@
       return /Fases y Niveles/i.test(h.textContent);
     })[0];
     if (tituloNiveles && tituloNiveles.parentNode) {
+      var imagenesOriginales = Array.prototype.map.call(tituloNiveles.parentNode.querySelectorAll('.level-box-card img'), function (img) { return img.getAttribute('src'); });
       Array.prototype.slice.call(tituloNiveles.parentNode.querySelectorAll('.level-box-card')).forEach(function (el) { el.remove(); });
-      niveles.forEach(function (n) {
+      niveles.forEach(function (n, idxNivel) {
         var caja = document.createElement('div');
         caja.className = 'level-box-card mb-3';
         var inscrito = !!curso.inscrito;
@@ -679,7 +680,7 @@
         caja.innerHTML =
           '<p class="text-muted small font-weight-bold mb-2">EN ESTE NIVEL APRENDERAS: ' + esc(n.titulo || '') + '</p>' +
           '<div class="text-center mb-3 bg-light p-2 rounded">' +
-            '<img src="' + esc(n.imagen || curso.imagen || 'curso.png') + '" class="img-fluid rounded shadow-sm" style="max-height: 220px; width: 100%; object-fit: cover;" alt="' + esc(n.titulo || '') + '" onerror="this.src=\'WhiteArt.png\'">' +
+            '<img src="' + esc(n.imagen || (imagenesOriginales && imagenesOriginales[idxNivel]) || curso.imagen || 'curso.png') + '" class="img-fluid rounded shadow-sm" style="max-height: 220px; width: 100%; object-fit: cover;" alt="' + esc(n.titulo || '') + '" onerror="this.src=\'WhiteArt.png\'">' +
           '</div>' +
           '<div class="d-flex align-items-center justify-content-between flex-wrap bg-light p-3 rounded-pill border">' +
             '<div>' +
@@ -975,15 +976,16 @@
       return /Fases y Niveles/i.test(h.textContent);
     })[0];
     if (tituloNiveles && tituloNiveles.parentNode) {
+      var imagenesOriginales = Array.prototype.map.call(tituloNiveles.parentNode.querySelectorAll('.level-box-card img'), function (img) { return img.getAttribute('src'); });
       Array.prototype.slice.call(tituloNiveles.parentNode.querySelectorAll('.level-box-card')).forEach(function (el) { el.remove(); });
-      niveles.forEach(function (n) {
+      niveles.forEach(function (n, idxNivel) {
         var caja = document.createElement('div');
         caja.className = 'level-box-card mb-3';
         var tituloCorto = String(n.titulo || '').replace(/^nivel\s*\d+\s*[:.\-]?\s*/i, '');
         caja.innerHTML =
           '<p class="text-muted small font-weight-bold mb-2">NIVEL ' + n.numero_nivel + ': ' + esc(tituloCorto) + '</p>' +
           '<div class="text-center mb-3 bg-light p-2 rounded">' +
-            '<img src="' + esc(n.imagen || curso.imagen || 'curso.png') + '" class="img-fluid rounded shadow-sm" style="max-height: 220px; width: 100%; object-fit: cover;" alt="' + esc(n.titulo || '') + '" onerror="this.src=\'WhiteArt.png\'">' +
+            '<img src="' + esc(n.imagen || (imagenesOriginales && imagenesOriginales[idxNivel]) || curso.imagen || 'curso.png') + '" class="img-fluid rounded shadow-sm" style="max-height: 220px; width: 100%; object-fit: cover;" alt="' + esc(n.titulo || '') + '" onerror="this.src=\'WhiteArt.png\'">' +
           '</div>' +
           '<div class="d-flex align-items-center justify-content-between flex-wrap bg-light p-3 rounded-pill border">' +
             '<div>' +
@@ -1765,7 +1767,7 @@
       var h4 = tarjeta.querySelector('h4');
       if (h4) h4.textContent = nivel.titulo || '';
       var banner = tarjeta.querySelector('img.img-fluid');
-      if (banner) banner.src = nivel.imagen || curso.imagen || 'curso.png';
+      if (banner && (nivel.imagen || curso.imagen)) banner.src = nivel.imagen || curso.imagen;
       var desc = tarjeta.querySelector('.text-muted.small');
       if (desc) {
         desc.innerHTML = String(nivel.contenido_texto || 'Contenido del nivel disponible en la leccion.')
@@ -1773,10 +1775,10 @@
           .map(function (l) { return '<p class="mb-2">' + esc(l) + '</p>'; }).join('');
       }
       var video = tarjeta.querySelector('.local-video-container');
-      if (video) {
+      if (video && (nivel.video_url || nivel.imagen || curso.imagen)) {
         video.innerHTML = nivel.video_url
           ? '<iframe src="' + esc(nivel.video_url) + '" style="width:100%;min-height:320px;border:0;border-radius:12px;" allowfullscreen></iframe>'
-          : '<img src="' + esc(nivel.imagen || curso.imagen || 'curso.png') + '" alt="Leccion" onerror="this.src=\'WhiteArt.png\'">';
+          : '<img src="' + esc(nivel.imagen || curso.imagen) + '" alt="Leccion" onerror="this.src=\'WhiteArt.png\'">';
       }
     }
 
