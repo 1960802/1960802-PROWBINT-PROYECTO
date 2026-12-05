@@ -1536,15 +1536,6 @@
     if (volver) volver.setAttribute('href', paginaDetalleCurso(curso));
 
     var destinoCurso = ((REPRODUCTORES_CURSO[curso.id] || [])[nivelPedido - 1]) || ((REPRODUCTORES_CURSO[curso.id] || [])[0]) || 'reproducirCurso.html';
-    if (yaPagado) {
-      var avisoPago = document.createElement('div');
-      avisoPago.className = 'alert alert-success text-center font-weight-bold';
-      avisoPago.innerHTML = '<i class="fa fa-check-circle mr-1"></i> Ya cuentas con este curso. ' +
-        '<a href="' + destinoCurso + '?id_curso=' + curso.id + '" class="btn btn-sm btn-success rounded-pill ml-2 font-weight-bold">Ir al curso</a>';
-      var resumenPago = document.querySelector('.course-summary-box');
-      if (resumenPago && resumenPago.parentNode) resumenPago.parentNode.insertBefore(avisoPago, resumenPago);
-    }
-
     function mostrarAdquirido(mensaje) {
       var caja = document.querySelector('.checkout-card .text-center.p-4');
       if (!caja) return;
