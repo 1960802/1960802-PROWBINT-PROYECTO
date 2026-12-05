@@ -1436,21 +1436,29 @@
 
   // ---------- Pago (respeta el diseno original) ----------
   var SLUG_CURSO = { ilustracion: 1, animacion: 2, fotografia: 3, poesia: 4, pintura: 5 };
-  var PRIMER_REPRODUCTOR = {
-    1: 'reproducirCursoIlustracion1.html',
-    2: 'reproducirCurso.html',
-    3: 'reproducirCursoFoto1.html',
-    4: 'reproducirCursoPoesia1.html',
-    5: 'reproducirCursoPintura1.html'
+  var REPRODUCTORES_CURSO = {
+    1: ['reproducirCursoIlustracion1.html', 'reproducirCursoIlustracion2.html'],
+    2: ['reproducirCurso.html', 'reproducirCurso3D.html'],
+    3: ['reproducirCursoFoto1.html', 'reproducirCursoFoto2.html'],
+    4: ['reproducirCursoPoesia1.html', 'reproducirCursoPoesia2.html'],
+    5: ['reproducirCursoPintura1.html', 'reproducirCursoPintura2.html']
   };
 
   async function initPago() {
     var id = Number(queryParam('id_curso')) || 0;
+    var nivelPedido = Number(queryParam('nivel')) || 0;
+    if (!nivelPedido) {
+      var mNivel = String(queryParam('curso') || '').match(/([0-9]+)$/);
+      nivelPedido = mNivel ? Number(mNivel[1]) : 1;
+    }
     if (!id) {
       var slug = String(queryParam('curso') || '').toLowerCase().replace(/[0-9]+$/, '');
       id = SLUG_CURSO[slug] || 0;
     }
     if (!id) { id = Number(queryParam('curso')) || 0; }
+        if (!id) {
+          try { id = Number(sessionStorage.getItem('wa_pago_curso')) || 0; } catch (e) {}
+        }
     if (!id) return;
 
     var res = await Promise.all([Api.cursoDetalle(id), Api.perfil(), Api.misCompras()]);
@@ -1468,7 +1476,7 @@
     var volver = document.getElementById('btnVolverCurso');
     if (volver) volver.setAttribute('href', paginaDetalleCurso(curso));
 
-    var destinoCurso = PRIMER_REPRODUCTOR[curso.id] || 'reproducirCurso.html';
+    var destinoCurso = ((REPRODUCTORES_CURSO[curso.id] || [])[nivelPedido - 1]) || ((REPRODUCTORES_CURSO[curso.id] || [])[0]) || 'reproducirCurso.html';
 
     function mostrarAdquirido(mensaje) {
       var caja = document.querySelector('.checkout-card .text-center.p-4');
@@ -1507,6 +1515,10 @@
 
     // Retorno de PayPal con la orden aprobada.
     var token = queryParam('token');
+    if (token && !id) {
+      var guardado = 0; try { guardado = Number(sessionStorage.getItem('wa_pago_curso')) || 0; } catch (e) {}
+      if (guardado) { id = guardado; }
+    }
     if (token) {
       try {
         var cap = await Api.paypalCapturar(token, curso.id);
@@ -1702,7 +1714,8 @@
     var clave = String(S.page).toLowerCase();
     var cfg = REPRODUCTORES[clave] || [null, 0];
     var instId = cfg[0];
-    var indice = cfg[1];
+    var nivelUrl = Number(queryParam('nivel')) || 0;
+    var indice = nivelUrl ? nivelUrl - 1 : cfg[1];
     var curso = null;
 
     if (clave === 'reproducircursoinstructor.html') {
