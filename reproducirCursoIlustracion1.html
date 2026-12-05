@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;500;700&family=Satisfy&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/ffec4ec2ed.js" crossorigin="anonymous"></script>
+    <link href="https://unpkg.com/ionicons@4.5.10-0/dist/css/ionicons.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="menu.css">
+    <link rel="stylesheet" href="tablero.css">
+    <link rel="stylesheet" href="style.css">
+    <title>WhiteArt - Lección de Ilustración Digital</title>
+
+    <style>
+      body {
+        overflow-x: hidden;
+        margin: 0;
+        padding: 0;
+      }
+
+      .navbar-mobile-header {
+        background-color: #ffffff !important;
+        border-bottom: 2px solid #fffecd;
+        height: 62px;
+        position: sticky;
+        top: 0;
+        z-index: 1045;
+      }
+
+      .btn-menu-amarillo {
+        background-color: #fffecd !important;
+        color: #008394 !important;
+        border: 1.5px solid #d4d399 !important;
+        border-radius: 20px !important;
+        padding: 6px 14px !important;
+        font-size: 0.85rem !important;
+        font-weight: bold !important;
+        min-height: auto !important;
+        display: inline-flex;
+        align-items: center;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+      }
+
+      .logo-mobile {
+        height: 38px;
+        width: auto;
+        max-width: 140px;
+        object-fit: contain;
+      }
+
+      @media (min-width: 992px) {
+        #sidebar-container {
+          width: 260px !important;
+          min-width: 260px !important;
+          position: sticky;
+          top: 0;
+          height: 100vh;
+          overflow-y: auto;
+        }
+        .btn-close-sidebar {
+          display: none !important;
+        }
+      }
+
+      @media (max-width: 991.98px) {
+        #sidebar-container {
+          position: fixed !important;
+          top: 0 !important;
+          left: 0 !important;
+          width: 280px !important;
+          max-width: 82% !important;
+          height: 100vh !important;
+          z-index: 1060 !important;
+          overflow-y: auto !important;
+          background-color: #fffecd !important;
+          transform: translateX(-100%) !important;
+          transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+          box-shadow: none;
+        }
+
+        #sidebar-container.active-mobile {
+          transform: translateX(0) !important;
+          box-shadow: 5px 0 20px rgba(0, 0, 0, 0.3) !important;
+        }
+      }
+
+      #sidebar-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.45);
+        z-index: 1055;
+        backdrop-filter: blur(2px);
+      }
+      #sidebar-overlay.active {
+        display: block;
+      }
+
+      .course-header-card {
+        background: #eef2ff;
+        border: 1.5px solid #dbeafe;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 4px 15px rgba(37, 99, 235, 0.05);
+      }
+
+      .teacher-mini-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #2563eb;
+      }
+
+      .lesson-content-card {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+      }
+
+      .custom-icon-img {
+        width: 16px;
+        height: 16px;
+        object-fit: contain;
+        vertical-align: middle;
+      }
+
+      .btn-action-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1.5px solid #dbeafe;
+        background-color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        padding: 0;
+      }
+      .btn-action-icon:hover {
+        background-color: #f8f9fa;
+      }
+      .btn-action-icon img {
+        width: 18px;
+        height: 18px;
+        object-fit: contain;
+      }
+      .active-fav img {
+        filter: invert(27%) sepia(85%) saturate(4681%) hue-rotate(334deg) brightness(92%) contrast(92%);
+        transform: scale(1.1);
+      }
+
+      /* Contenedor de visualización de ilustraciones */
+      .local-video-container {
+        position: relative;
+        border-radius: 14px;
+        overflow: hidden;
+        background-color: #f8f9fa;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+        border: 1px solid #e2e8f0;
+        text-align: center;
+        padding: 10px;
+      }
+      .local-video-container img {
+        max-height: 360px;
+        width: auto;
+        max-width: 100%;
+        object-fit: contain;
+        border-radius: 8px;
+      }
+
+      /* Galería miniatura de pasos con scroll horizontal elegante */
+      .gallery-steps {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        padding: 5px 2px 12px 2px;
+      }
+      .step-thumbnail {
+        width: 85px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 2px solid #e2e8f0;
+        cursor: pointer;
+        opacity: 0.7;
+        flex-shrink: 0;
+        transition: all 0.2s;
+      }
+      .step-thumbnail:hover, .step-thumbnail.active-step {
+        opacity: 1;
+        border-color: #2563eb;
+        transform: scale(1.05);
+      }
+
+      #toast-notificacion {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 280px;
+        max-width: 360px;
+        background-color: #ffffff;
+        border-left: 5px solid #008394;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        border-radius: 8px;
+        padding: 12px 16px;
+        display: none;
+        opacity: 0;
+        transition: opacity 0.3s ease-in-out;
+      }
+      #toast-notificacion.show {
+        display: block;
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body class="back">
+
+    <!-- TOAST NOTIFICACIÓN -->
+    <div id="toast-notificacion" class="shadow-sm">
+      <div class="d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center">
+          <i id="toast-icon" class="fa fa-info-circle text-info fa-lg mr-2"></i>
+          <div>
+            <h6 class="mb-0 font-weight-bold" style="color: #008394; font-size: 0.9rem;">WhiteArt</h6>
+            <small class="text-dark" id="toast-mensaje" style="font-size: 0.82rem;">Notificación</small>
+          </div>
+        </div>
+        <button type="button" class="close ml-3 p-0 bg-transparent border-0" onclick="ocultarToast()" style="font-size: 1.2rem;">&times;</button>
+      </div>
+    </div>
+
+    <div id="sidebar-overlay"></div>
+
+    <header class="navbar-mobile-header d-flex justify-content-between align-items-center d-lg-none px-3 shadow-sm">
+      <button class="btn btn-menu-amarillo" type="button" id="btnToggleSidebar">
+        <i class="fa fa-bars mr-2"></i>
+        <span>Menú</span>
+      </button>
+      <img src="WhiteArt.png" class="logo-mobile" alt="WhiteArt">
+    </header>
+
+    <div class="d-flex flex-column flex-lg-row min-vh-100 pb-5">
+        
+        <!-- MENÚ LATERAL AMARILLO -->
+        <aside id="sidebar-container" class="bg-primary flex-shrink-0">
+            <div class="d-flex justify-content-end p-2 d-lg-none">
+              <button type="button" class="btn text-dark border-0 bg-transparent btn-close-sidebar" id="btnCloseSidebar" style="min-height: auto; font-size: 1.2rem;">
+                <i class="fa fa-times"></i>
+              </button>
+            </div>
+
+            <div class="logo menu text-center py-2 py-lg-4">
+                <img src="WhiteArtAmarillo.png" class="img-fluid" width="130" height="130" alt="WhiteArt">
+            </div>
+            
+            <div class="menu px-3">
+                <a href="Dashboard.html" class="d-block p-3 bg-bluee active"><icon class="icon ion-md-book mr-3 lead"></icon>Cursos</a>
+                <a href="busqueda.html" class="d-block p-3 bg-bluee"><icon class="icon ion-md-compass mr-3 lead"></icon>Búsqueda</a>
+                <a href="mensajes.html" class="d-block p-3 bg-bluee"><icon class="icon ion-md-chatbubbles mr-3 lead"></icon>Mensajes</a>
+                <a href="kardex.html" class="d-block p-3 bg-bluee"><icon class="icon ion-md-school mr-3 lead"></icon>Kardex</a>
+                <a href="perfil.html" class="d-block p-3 bg-bluee"><icon class="icon ion-md-person mr-3 lead"></icon>Perfil</a>
+                <a href="#" class="d-block p-3 bg-bluee text-danger" data-toggle="modal" data-target="#modalCerrarSesion"><icon class="icon ion-md-power mr-3 lead"></icon>Cerrar sesión</a>
+            </div>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL: LECCIÓN DE VALERIA -->
+        <main class="flex-grow-1 p-2 p-sm-3 p-md-4">
+          <div class="container-fluid" style="max-width: 850px;">
+            
+            <!-- Botón de retorno a la info del maestro -->
+            <div class="mb-3">
+              <a href="detalleCursoValeria.html" class="btn btn-sm btn-light border rounded-pill px-3 font-weight-bold" style="color: #2563eb;">
+                <i class="fa fa-arrow-left mr-1"></i> Volver a Información del Curso
+              </a>
+            </div>
+
+            <h3 class="text-center font-weight-bold mb-4" style="color: #2563eb;">CURSO DE ILUSTRACIÓN DIGITAL</h3>
+
+            <!-- CABECERA DE DATOS DE LA MAESTRA -->
+            <div class="course-header-card d-flex align-items-center justify-content-between flex-wrap mb-4">
+              <div class="d-flex align-items-center mb-2 mb-sm-0">
+                <img src="maestra arte digital.jpg" class="teacher-mini-avatar mr-3" alt="Valeria Garza">
+                <div>
+                  <h6 class="font-weight-bold mb-0" style="color: #2563eb;">Valeria Garza Treviño</h6>
+                  <small class="text-muted font-weight-bold">MAESTRA DE ARTE DIGITAL</small>
+                </div>
+              </div>
+              <div class="d-flex align-items-center" style="gap: 10px;">
+                <span class="badge badge-warning px-2 py-1 text-dark font-weight-bold d-flex align-items-center">
+                  <img src="calificacion.png" class="custom-icon-img mr-1" alt="Estrella"> 5.0
+                </span>
+                <span class="badge badge-light border px-2 py-1 text-muted font-weight-bold d-flex align-items-center">
+                  <img src="comentario.png" class="custom-icon-img mr-1" alt="Comentarios"> 35
+                </span>
+                <button class="btn-action-icon shadow-sm" onclick="toggleFavoritoMaestra(this)" title="Marcar como favorita">
+                  <img src="favorito.png" alt="Favorito">
+                </button>
+                <a href="mensajes.html" class="btn-action-icon shadow-sm" title="Enviar Mensaje">
+                  <img src="mensaje.png" alt="Mensaje">
+                </a>
+              </div>
+            </div>
+
+            <!-- TARJETA CON LA LECCIÓN ACTUAL -->
+            <div class="lesson-content-card mb-4">
+              
+              <!-- Título del nivel actual -->
+              <div class="text-center mb-4">
+                <span class="badge badge-primary px-3 py-2 font-weight-bold mb-2" style="font-size: 0.85rem;">CURSO 1: LINEART Y DIBUJO</span>
+                <h4 class="font-weight-bold text-dark">PROCESO DE CREACIÓN DE LINEART</h4>
+              </div>
+
+              <!-- Banner principal de la lección -->
+              <div class="text-center mb-3">
+                <img src="ilustracion digital.jpg" class="img-fluid rounded shadow-sm" style="max-height: 280px; width: 100%; object-fit: cover;" alt="Ilustración Digital Principal">
+              </div>
+
+              <!-- VISOR INTERACTIVO DE PASOS (Todas las ilustraciones integradas) -->
+              <div class="local-video-container mb-3">
+                <img id="imagenVisor" src="ilustracion 1.jpg" alt="Paso de Ilustración">
+                <div class="mt-2 text-muted small font-weight-bold" id="tituloPaso">Paso 1: Boceto inicial y trazos generales</div>
+              </div>
+
+              <!-- Miniaturas para alternar los pasos descritos -->
+              <div class="gallery-steps justify-content-center mb-4">
+                <img src="ilustracion 1.jpg" class="step-thumbnail active-step" onclick="cambiarPaso(this, 'ilustracion 1.jpg', 'Paso 1: Boceto inicial y trazos generales')" alt="Paso 1">
+                <img src="ilustracion 2.jpg" class="step-thumbnail" onclick="cambiarPaso(this, 'ilustracion 2.jpg', 'Paso 2: Limpieza de proporciones y estructura')" alt="Paso 2">
+                <img src="ilustracion 3.jpg" class="step-thumbnail" onclick="cambiarPaso(this, 'ilustracion 3.jpg', 'Paso 3: Delimitación de elementos principales')" alt="Paso 3">
+                <img src="ilustracion 4.jpg" class="step-thumbnail" onclick="cambiarPaso(this, 'ilustracion 4.jpg', 'Paso 4: Trazado limpio de contornos (Lineart)')" alt="Paso 4">
+                <img src="ilustracion 5.png" class="step-thumbnail" onclick="cambiarPaso(this, 'ilustracion 5.png', 'Paso 5: Ajuste de grosores de línea')" alt="Paso 5">
+                <img src="ilustracion 6.jpg" class="step-thumbnail" onclick="cambiarPaso(this, 'ilustracion 6.jpg', 'Paso 6: Detalles finos de expresión')" alt="Paso 6">
+                <img src="ilustracion 7.jpg" class="step-thumbnail" onclick="cambiarPaso(this, 'ilustracion 7.jpg', 'Paso 7: Lineart finalizado y limpio')" alt="Paso 7">
+                <img src="ilustracion 8.png" class="step-thumbnail" onclick="cambiarPaso(this, 'ilustracion 8.png', 'Paso 8: Trazos definidos con contraste')" alt="Paso 8">
+                <img src="ilustracion 9.jpg" class="step-thumbnail" onclick="cambiarPaso(this, 'ilustracion 9.jpg', 'Paso 9: Capas de tinta y lineart base')" alt="Paso 9">
+                <img src="ilustracion 91.png" class="step-thumbnail" onclick="cambiarPaso(this, 'ilustracion 91.png', 'Paso 10: Relleno de selección y áreas base')" alt="Paso 10">
+                <img src="ilustracion digital.jpg" class="step-thumbnail" onclick="cambiarPaso(this, 'ilustracion digital.jpg', 'Paso 11: Resultado final del lineart y preparación para color')" alt="Paso 11">
+              </div>
+
+              <!-- Descripción detallada basada en guías oficiales de arte digital -->
+              <div class="text-muted small mb-4" style="line-height: 1.6;">
+                <p class="mb-2">El lineart es la base fundamental que define la claridad y el estilo de tu ilustración digital. A través de este curso aprenderás a transformar un boceto desordenado en trazos limpios, expresivos y profesionales.</p>
+                <p class="font-weight-bold text-dark mb-2">Consejos clave para un buen Lineart:</p>
+                <ul class="pl-3 mb-0">
+                  <li class="mb-1"><strong>Estabilidad de trazo:</strong> Utiliza la corrección de pulso o estabilizador de tu pincel digital para evitar líneas temblorosas.</li>
+                  <li class="mb-1"><strong>Jerarquía de líneas:</strong> Usa líneas más gruesas para los contornos exteriores y líneas más finas para los detalles internos o pliegues.</li>
+                  <li><strong>Capas organizadas:</strong> Mantén tu boceto en una capa con opacidad reducida y dibuja cada parte (cabello, ropa, accesorios) en capas de lineart separadas.</li>
+                </ul>
+              </div>
+
+            </div>
+
+            <!-- Botón de avance hacia Kardex (convertido en botón interactivo para guardar progreso) -->
+            <div class="text-center pb-4">
+              <button type="button" id="btnCompletarNivel" class="btn btn-primary rounded-pill px-5 font-weight-bold shadow-sm" style="background-color: #2563eb; border: none; padding: 12px 25px;">
+                <i class="fa fa-check-circle mr-1"></i> Marcar nivel como completado y ver Kardex
+              </button>
+            </div>
+
+          </div>
+        </main>
+        
+    </div>
+
+    <!-- MODAL CERRAR SESIÓN -->
+    <div class="modal fade" id="modalCerrarSesion" tabindex="-1" role="dialog" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-lg rounded" style="background-color: #ffffff !important; overflow: hidden;">
+          <div class="modal-header py-3 px-4 border-bottom d-flex align-items-center justify-content-between" style="background-color: #ffffff !important;">
+            <h5 class="modal-title font-weight-bold text-danger mb-0" style="font-size: 1.15rem;">
+              <icon class="icon ion-md-power mr-2"></icon>Cerrar Sesión
+            </h5>
+            <button type="button" class="close text-muted border-0 bg-transparent p-0 m-0" data-dismiss="modal" aria-label="Close" style="font-size: 1.4rem; line-height: 1; outline: none;">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body p-4 text-center" style="background-color: #ffffff !important;">
+            <p class="mb-2 text-dark" style="font-size: 0.95rem;">¿Estás segur@ de que deseas cerrar sesión en <strong>WhiteArt</strong>?</p>
+            <small class="text-muted d-block">Tendrás que ingresar nuevamente para acceder a tu tablero.</small>
+          </div>
+          <div class="modal-footer py-3 px-4 border-top bg-light justify-content-center">
+            <button type="button" class="btn btn-secondary rounded-pill px-4" data-dismiss="modal" style="min-height: auto; font-size: 0.88rem;">Cancelar</button>
+            <a href="index.html" class="btn btn-danger rounded-pill px-4" style="min-height: auto; font-size: 0.88rem; line-height: 1.8;">Sí, cerrar sesión</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="py-1 mt-4" style="background-color: #fffecdd9;">
+        <div class="text-center">
+            <small>&copy; 2026 <b>WhiteArt</b> - Todos los Derechos Reservados.</small>
+        </div>
+    </footer>
+
+    <script>
+      const sidebar = document.getElementById('sidebar-container');
+      const overlay = document.getElementById('sidebar-overlay');
+      const btnToggle = document.getElementById('btnToggleSidebar');
+      const btnClose = document.getElementById('btnCloseSidebar');
+
+      function abrirMenu() {
+        sidebar.classList.add('active-mobile');
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function cerrarMenu() {
+        sidebar.classList.remove('active-mobile');
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+
+      if (btnToggle) btnToggle.addEventListener('click', abrirMenu);
+      if (btnClose) btnClose.addEventListener('click', cerrarMenu);
+      if (overlay) overlay.addEventListener('click', cerrarMenu);
+
+      // Función para alternar entre las ilustraciones de los pasos del curso
+      function cambiarPaso(elementoThumb, rutaImagen, descripcionPaso) {
+        document.getElementById('imagenVisor').src = rutaImagen;
+        document.getElementById('tituloPaso').innerText = descripcionPaso;
+
+        // Cambiar estilo activo en miniaturas
+        document.querySelectorAll('.step-thumbnail').forEach(el => el.classList.remove('active-step'));
+        elementoThumb.classList.add('active-step');
+      }
+
+      function toggleFavoritoMaestra(btn) {
+        btn.classList.toggle('active-fav');
+        if (btn.classList.contains('active-fav')) {
+          mostrarToast('Maestra agregada a favoritos', 'success');
+        } else {
+          mostrarToast('Maestra removida de favoritos', 'info');
+        }
+      }
+
+      let toastTimer;
+      function mostrarToast(mensaje, tipo = 'info') {
+        const toast = document.getElementById('toast-notificacion');
+        const spanMensaje = document.getElementById('toast-mensaje');
+        const icon = document.getElementById('toast-icon');
+        
+        spanMensaje.innerText = mensaje;
+        if (tipo === 'success') {
+          icon.className = 'fa fa-check-circle text-success fa-lg mr-2';
+        } else {
+          icon.className = 'fa fa-info-circle text-info fa-lg mr-2';
+        }
+        
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          ocultarToast();
+        }, 3500);
+      }
+
+      function ocultarToast() {
+        const toast = document.getElementById('toast-notificacion');
+        toast.classList.remove('show');
+      }
+
+      // Lógica con index.php?route= para guardar el progreso correctamente
+      document.getElementById('btnCompletarNivel').addEventListener('click', async () => {
+        const idCurso = 1; // ID del curso de Ilustración Digital
+        const idNivel = 1; // ID del nivel actual (Nivel 1: Lineart)
+
+        try {
+          await fetch('index.php?route=api/cursos/completar', {
+             method: 'POST',
+             headers: { 'Content-Type': 'application/json' },
+             body: JSON.stringify({ id_curso: idCurso, id_nivel: idNivel })
+          });
+        } catch (error) {
+          console.error('Error al guardar progreso:', error);
+        } finally {
+          window.location.href = 'kardex.html';
+        }
+      });
+    </script>
+
+    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
+  </body>
+</html>

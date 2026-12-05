@@ -13,9 +13,13 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 
     <link rel="stylesheet" href="style.css">
-    <title>WhiteArt/Registro</title>
+    <title>WhiteArt / Registro</title>
 
     <style>
+      body, html {
+        height: 100%;
+        overflow-x: hidden;
+      }
       .carousel-item img {
         height: 100vh;
         object-fit: cover;
@@ -66,20 +70,10 @@
 
       @media (max-width: 991.98px) {
         .carousel-item img {
-          height: 240px;
+          height: 220px;
         }
-        .col-lg-5 {
-          min-height: auto !important;
-        }
-        .px-lg-5 {
-          padding-left: 1.25rem !important;
-          padding-right: 1.25rem !important;
-        }
-      }
-
-      @media (max-width: 575.98px) {
         .carousel-section {
-          display: none;
+          max-height: 250px;
         }
       }
     </style>
@@ -134,7 +128,7 @@
             </div>
 
             <!-- SECCIÓN DEL FORMULARIO DE REGISTRO -->
-            <div class="col-12 col-lg-5 d-flex flex-column justify-content-between p-3 p-sm-4 p-md-5">
+            <div class="col-12 col-lg-5 d-flex flex-column justify-content-between p-3 p-sm-4 p-md-5 overflow-auto" style="max-height: 100vh;">
                 
                 <!-- Logo -->
                 <div class="w-100 text-center text-lg-start mb-2">
@@ -145,16 +139,16 @@
                 <div class="w-100 my-auto py-2">
                     <h1 class="text-center font-weight-bold mb-4" style="font-size: 1.35rem;">¡EMPIEZA A CREAR!</h1>
                     
-                    <form id="formRegistro">
+                    <form id="formRegistro" enctype="multipart/form-data">
                       <div class="row g-2 mb-3">
                           <div class="col-12 col-sm-6">
                               <label class="form-label font-weight-bold mb-1">Nombre<span class="text-danger">*</span></label>
-                              <input type="text" class="form-control bg-bluex border-0 py-2" placeholder="Tu nombre" pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+" required>
+                              <input type="text" id="nombre" class="form-control bg-bluex border-0 py-2" placeholder="Tu nombre" pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+" required>
                           </div>
                           
                           <div class="col-12 col-sm-6">
                               <label class="form-label font-weight-bold mb-1">Apellido<span class="text-danger">*</span></label>
-                              <input type="text" class="form-control bg-bluex border-0 py-2" placeholder="Tu apellido" pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+" required>
+                              <input type="text" id="apellido" class="form-control bg-bluex border-0 py-2" placeholder="Tu apellido" pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+" required>
                           </div>
 
                           <div class="col-12 col-sm-6">
@@ -164,16 +158,15 @@
 
                           <div class="col-12 col-sm-6">
                               <label class="form-label font-weight-bold mb-1">Usuario<span class="text-danger">*</span></label>
-                              <span class="text-muted d-block mb-1" style="font-size: 0.75rem;">Mínimo 3 caracteres, solo letras, números, punto o guion bajo</span>
-                              <input type="text" class="form-control bg-bluex border-0 py-2" placeholder="@usuario" pattern="[a-zA-Z0-9_.]{3,20}" title="3 a 20 caracteres. Solo letras, números, punto (.) o guion bajo (_). Sin espacios ni símbolos." required>
+                              <input type="text" id="usuario" class="form-control bg-bluex border-0 py-2" placeholder="@usuario" pattern="[a-zA-Z0-9_.]{3,20}" title="3 a 20 caracteres. Solo letras, números, punto (.) o guion bajo (_)." required>
                           </div>
 
                           <div class="col-12">
                               <label class="form-label font-weight-bold mb-1">Correo electrónico<span class="text-danger">*</span></label>
-                              <input type="email" class="form-control bg-bluex border-0 py-2" placeholder="ejemplo@correo.com" required>
+                              <input type="email" id="email" class="form-control bg-bluex border-0 py-2" placeholder="ejemplo@correo.com" required>
                           </div>
 
-                          <!-- Campo de Foto de Perfil (BLOB) -->
+                          <!-- Campo de Foto de Perfil (BLOB / Archivo) -->
                           <div class="col-12">
                               <label class="form-label font-weight-bold mb-1">Foto de perfil (Avatar)<span class="text-danger">*</span></label>
                               <input type="file" id="fotoPerfil" class="form-control bg-bluex border-0 py-2" accept="image/*" required>
@@ -199,7 +192,7 @@
                           </div>
                       </div>
 
-                      <!-- Requisitos visuales -->
+                      <!-- Requisitos visuales de contraseña -->
                       <div class="p-2 mb-3 bg-light rounded border" style="font-size: 0.78rem;">
                         <span class="fw-bold d-block text-muted mb-1">Tu contraseña debe incluir:</span>
                         <div class="row g-1 text-secondary">
@@ -237,7 +230,7 @@
         </div>
     </section>
 
-    <!-- Script con la lógica visual y Toasts -->
+    <!-- Script con la lógica adaptada con FormData para reflejar la info -->
     <script>
       function togglePasswordVisibility(fieldId, iconElement) {
         const inputField = document.getElementById(fieldId);
@@ -281,16 +274,19 @@
         e.preventDefault();
         const p1 = document.getElementById('inputPassword').value;
         const p2 = document.getElementById('inputPasswordConfirm').value;
-        const nombre = document.querySelector('input[placeholder="Tu nombre"]').value.trim();
-        const apellido = document.querySelector('input[placeholder="Tu apellido"]').value.trim();
-        const email = document.querySelector('input[type="email"]').value.trim();
+        const nombre = document.getElementById('nombre').value.trim();
+        const apellido = document.getElementById('apellido').value.trim();
+        const fechaNac = document.getElementById('fechaNacimiento').value;
+        const usuario = document.getElementById('usuario').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const fotoInput = document.getElementById('fotoPerfil');
 
         if (p1 !== p2) {
           mostrarToast('Las contraseñas no coinciden. Por favor verifica.', 'info');
           return;
         }
 
-        // Validación mínima de contraseña en JS
+        // Validación de contraseña en JS
         const regexPass = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[$@$!%*?&])[^\s]{8,15}$/;
         if (!regexPass.test(p1)) {
           mostrarToast('La contraseña debe tener de 8 a 15 caracteres, con mayúscula, minúscula, número y símbolo.', 'info');
@@ -298,7 +294,6 @@
         }
 
         // Validación de edad mínima (13 años)
-        const fechaNac = document.getElementById('fechaNacimiento').value;
         if (!fechaNac) {
           mostrarToast('La fecha de nacimiento es obligatoria.', 'info');
           return;
@@ -320,10 +315,12 @@
         }
 
         // Validación de tamaño de la foto de perfil (máx. 5 MB)
-        const foto = document.getElementById('fotoPerfil').files[0];
-        if (foto && foto.size > 5 * 1024 * 1024) {
-          mostrarToast('La foto de perfil no debe superar los 5 MB.', 'info');
-          return;
+        if (fotoInput.files.length > 0) {
+          const foto = fotoInput.files[0];
+          if (foto.size > 5 * 1024 * 1024) {
+            mostrarToast('La foto de perfil no debe superar los 5 MB.', 'info');
+            return;
+          }
         }
 
         const btn = e.target.querySelector('button[type="submit"]');
@@ -332,20 +329,27 @@
         btn.textContent = 'Registrando...';
 
         try {
+          // Uso de FormData para enviar archivos binarios y todos los campos de texto correctamente
+          const formData = new FormData();
+          formData.append('nombre', nombre);
+          formData.append('apellido', apellido);
+          formData.append('fecha_nacimiento', fechaNac);
+          formData.append('usuario', usuario);
+          formData.append('email', email);
+          formData.append('password', p1);
+          formData.append('password_confirmacion', p2);
+          if (fotoInput.files[0]) {
+            formData.append('foto_perfil', fotoInput.files[0]);
+          }
+
           const res = await fetch('api/auth/registro', {
             method: 'POST',
             credentials: 'include',
             headers: {
-              'Content-Type': 'application/json',
               'Accept': 'application/json'
+              // Nota: No se define 'Content-Type' manualmente al usar FormData, el navegador lo configura con el boundary correcto.
             },
-            body: JSON.stringify({
-              nombre: nombre,
-              apellido: apellido,
-              email: email,
-              password: p1,
-              password_confirmacion: p2
-            })
+            body: formData
           });
 
           const data = await res.json();

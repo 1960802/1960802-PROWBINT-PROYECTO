@@ -27,6 +27,12 @@ final class PerfilController
             throw new HttpException(404, 'USUARIO_NO_ENCONTRADO', 'Usuario no encontrado.');
         }
 
+        // Forzar la ruta absoluta correcta incluyendo public/uploads
+        if (!empty($usuario['foto_perfil'])) {
+            $nombreArchivo = basename(trim($usuario['foto_perfil']));
+            $usuario['foto_perfil'] = '/whiteart/PRIMER AVANCE/public/uploads/perfiles/' . $nombreArchivo;
+        }
+
         return Response::ok(['usuario' => $usuario]);
     }
 
@@ -50,20 +56,33 @@ final class PerfilController
             if (array_key_exists('nombre', $body)) $datos['nombre'] = trim($body['nombre']);
             if (array_key_exists('apellido', $body)) $datos['apellido'] = trim($body['apellido']);
             if (array_key_exists('biografia', $body)) $datos['biografia'] = trim($body['biografia']);
+            if (array_key_exists('fecha_nacimiento', $body)) $datos['fecha_nacimiento'] = trim($body['fecha_nacimiento']);
+            
             (new Usuario())->actualizarPerfil($id, $datos);
             return Response::ok(['actualizado' => true], 'Perfil actualizado.');
         }
 
-        // FormData (posible subida de foto)
+        // FormData (recepción de datos y archivos por POST)
         $datos = [];
         if (isset($_POST['nombre'])) $datos['nombre'] = trim($_POST['nombre']);
         if (isset($_POST['apellido'])) $datos['apellido'] = trim($_POST['apellido']);
         if (isset($_POST['biografia'])) $datos['biografia'] = trim($_POST['biografia']);
+        if (isset($_POST['fecha_nacimiento'])) $datos['fecha_nacimiento'] = trim($_POST['fecha_nacimiento']);
 
-        if (!empty($_FILES['foto']) && ($_FILES['foto']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-            $subida = Upload::imagen($_FILES['foto'], 'perfiles');
-            $datos['foto_perfil'] = $subida['url'];
-            $_SESSION['usuario_foto'] = $subida['url'];
+        // Comprobación de la foto de perfil
+        $archivoFoto = $_FILES['foto_perfil'] ?? $_FILES['foto'] ?? null;
+
+        if ($archivoFoto && ($archivoFoto['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            $subida = Upload::imagen($archivoFoto, 'perfiles');
+            
+            $urlFoto = $subida['url'] ?? '';
+            if ($urlFoto) {
+                $nombreArchivo = basename(trim($urlFoto));
+                $urlFoto = '/whiteart/PRIMER AVANCE/public/uploads/perfiles/' . $nombreArchivo;
+            }
+            
+            $datos['foto_perfil'] = $urlFoto;
+            $_SESSION['usuario_foto'] = $urlFoto;
         }
 
         (new Usuario())->actualizarPerfil($id, $datos);

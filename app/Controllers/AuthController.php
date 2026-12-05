@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Helpers\Response;
 use App\Helpers\Validador;
+use App\Helpers\Upload;
 use App\Core\HttpException;
 use App\Models\Usuario;
 
@@ -15,49 +16,77 @@ final class AuthController
             session_start();
         }
 
-        $body = json_decode(file_get_contents('php://input'), true) ?? [];
+        // Capturar datos enviados por FormData ($_POST)
+        $nombre = trim($_POST['nombre'] ?? '');
+        $apellido = trim($_POST['apellido'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+        $password = $_POST['password'] ?? '';
+        $password_confirmacion = $_POST['password_confirmacion'] ?? '';
+        $fecha_nacimiento = $_POST['fecha_nacimiento'] ?? '';
+        $usuario = trim($_POST['usuario'] ?? '');
 
-        $faltantes = Validador::requerido($body, ['nombre', 'apellido', 'email', 'password', 'password_confirmacion']);
+        $datosValidar = [
+            'nombre'                => $nombre,
+            'apellido'              => $apellido,
+            'email'                 => $email,
+            'password'              => $password,
+            'password_confirmacion' => $password_confirmacion
+        ];
+
+        $faltantes = Validador::requerido($datosValidar, ['nombre', 'apellido', 'email', 'password', 'password_confirmacion']);
         if (!empty($faltantes)) {
             throw new HttpException(400, 'CAMPOS_FALTANTES', 'Faltan campos obligatorios.', ['faltantes' => $faltantes]);
         }
 
-        if (!Validador::email($body['email'])) {
+        if (!Validador::email($email)) {
             throw new HttpException(400, 'EMAIL_INVALIDO', 'El correo electronico no es valido.');
         }
 
-        $erroresPass = Validador::passwordFuerte($body['password']);
+        $erroresPass = Validador::passwordFuerte($password);
         if (!empty($erroresPass)) {
             throw new HttpException(400, 'PASSWORD_DEBIL', 'La contrasena no cumple con los requisitos.', ['errores' => $erroresPass]);
         }
 
-        if ($body['password'] !== $body['password_confirmacion']) {
+        if ($password !== $password_confirmacion) {
             throw new HttpException(400, 'PASSWORD_NO_COINCIDE', 'Las contrasenas no coinciden.');
         }
 
-        // Solo se permite registro para ALUMNOS/ESTUDIANTES
-        // Administrador y Maestros/Instructores ya tienen cuentas pre-creadas en la BD
         $rol = 'estudiante';
 
         $usuarioModel = new Usuario();
-        $existe = $usuarioModel->buscarPorEmail($body['email']);
+        $existe = $usuarioModel->buscarPorEmail($email);
 
         if ($existe) {
             throw new HttpException(409, 'EMAIL_REGISTRADO', 'Ya existe una cuenta con ese correo electronico.');
         }
 
-        $passwordHash = password_hash($body['password'], PASSWORD_DEFAULT);
+        // Procesar la foto de perfil si se adjuntó
+        $fotoUrl = null;
+        if (isset($_FILES['foto_perfil']) && ($_FILES['foto_perfil']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            $subida = Upload::imagen($_FILES['foto_perfil'], 'perfiles');
+            $fotoUrl = $subida['url'];
+        }
+
+        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+        
         $id = $usuarioModel->crear([
-            'nombre'        => trim($body['nombre']),
-            'apellido'      => trim($body['apellido']),
-            'email'         => $body['email'],
-            'password_hash' => $passwordHash,
-            'rol'           => $rol,
+            'nombre'           => $nombre,
+            'apellido'         => $apellido,
+            'fecha_nacimiento' => $fecha_nacimiento,
+            'usuario'          => $usuario,
+            'email'            => $email,
+            'password_hash'    => $passwordHash,
+            'rol'              => $rol,
+            'foto_perfil'      => $fotoUrl
         ]);
 
-        $_SESSION['usuario_id']  = $id;
-        $_SESSION['usuario_rol'] = $rol;
-        $_SESSION['usuario_nombre'] = trim($body['nombre']) . ' ' . trim($body['apellido']);
+        $_SESSION['usuario_id']     = $id;
+        $_SESSION['usuario_rol']    = $rol;
+        $_SESSION['usuario_nombre'] = $nombre . ' ' . $apellido;
+        $_SESSION['usuario_email']  = $email;
+        if ($fotoUrl) {
+            $_SESSION['usuario_foto'] = $fotoUrl;
+        }
 
         $usuario = $usuarioModel->buscarPorId($id);
 
@@ -86,7 +115,6 @@ final class AuthController
             throw new HttpException(401, 'CREDENCIALES_INVALIDAS', 'Correo o contrasena incorrectos.');
         }
 
-        // Bloqueo al tercer intento fallido consecutivo
         if ($usuarioModel->estaBloqueado($usuario)) {
             throw new HttpException(423, 'CUENTA_BLOQUEADA', 'Cuenta bloqueada temporalmente por multiples intentos fallidos. Intenta mas tarde.');
         }
@@ -109,21 +137,23 @@ final class AuthController
             throw new HttpException(401, 'CREDENCIALES_INVALIDAS', "Correo o contrasena incorrectos. Intento {$intentos}/3.");
         }
 
-        // Login correcto
         $usuarioModel->resetearIntentos((int) $usuario['id']);
 
         $_SESSION['usuario_id']     = (int) $usuario['id'];
         $_SESSION['usuario_rol']    = $usuario['rol'];
         $_SESSION['usuario_nombre'] = $usuario['nombre'] . ' ' . $usuario['apellido'];
         $_SESSION['usuario_email']  = $usuario['email'];
+        if (!empty($usuario['foto_perfil'])) {
+            $_SESSION['usuario_foto'] = $usuario['foto_perfil'];
+        }
 
         return Response::ok([
             'usuario' => [
-                'id'     => (int) $usuario['id'],
-                'nombre' => $usuario['nombre'],
-                'apellido' => $usuario['apellido'],
-                'email'  => $usuario['email'],
-                'rol'    => $usuario['rol'],
+                'id'          => (int) $usuario['id'],
+                'nombre'      => $usuario['nombre'],
+                'apellido'    => $usuario['apellido'],
+                'email'       => $usuario['email'],
+                'rol'         => $usuario['rol'],
                 'foto_perfil' => $usuario['foto_perfil'] ?? null,
             ],
         ], 'Inicio de sesion exitoso.');
@@ -182,7 +212,6 @@ final class AuthController
             throw new HttpException(400, 'CREDENCIAL_FALTANTE', 'Falta el token de Google.');
         }
 
-        // Verificar token con Google
         $clientId = $_ENV['GOOGLE_CLIENT_ID'] ?? (getenv('GOOGLE_CLIENT_ID') ?: '');
         if ($clientId === 'TU_GOOGLE_CLIENT_ID_AQUI' || $clientId === '') {
             throw new HttpException(500, 'GOOGLE_NO_CONFIGURADO', 'Google Client ID no configurado en .env.');
@@ -222,7 +251,6 @@ final class AuthController
         $usuario = $usuarioModel->buscarPorEmail($email);
 
         if (!$usuario) {
-            // Solo permitir registro con Google para estudiantes si no existe
             $passwordHash = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
             $id = $usuarioModel->crear([
                 'nombre'        => trim($nombre),
@@ -245,11 +273,11 @@ final class AuthController
 
         return Response::ok([
             'usuario' => [
-                'id'     => (int) $usuario['id'],
-                'nombre' => $usuario['nombre'],
-                'apellido' => $usuario['apellido'],
-                'email'  => $usuario['email'],
-                'rol'    => $usuario['rol'],
+                'id'          => (int) $usuario['id'],
+                'nombre'      => $usuario['nombre'],
+                'apellido'    => $usuario['apellido'],
+                'email'       => $usuario['email'],
+                'rol'         => $usuario['rol'],
                 'foto_perfil' => $usuario['foto_perfil'] ?? null,
             ],
         ], 'Inicio de sesion con Google exitoso.');

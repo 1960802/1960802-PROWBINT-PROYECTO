@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
     <!-- Bootstrap CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" crossorigin="anonymous">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;500;700&family=Satisfy&display=swap" rel="stylesheet">
-    <script src="https://kit.fontawesome.com//ffec4ec2ed.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link href="https://unpkg.com/ionicons@4.5.10-0/dist/css/ionicons.min.css" rel="stylesheet">
 
     <link rel="stylesheet" href="menu.css">
@@ -20,235 +20,49 @@
     <title>WhiteArt / Perfil</title>
 
     <style>
-      body {
-        overflow-x: hidden;
-        margin: 0;
-        padding: 0;
-      }
-
-      .navbar-mobile-header {
-        background-color: #ffffff !important;
-        border-bottom: 2px solid #fffecd;
-        height: 62px;
-        position: sticky;
-        top: 0;
-        z-index: 1045;
-      }
-
-      .btn-menu-amarillo {
-        background-color: #fffecd !important;
-        color: #008394 !important;
-        border: 1.5px solid #d4d399 !important;
-        border-radius: 20px !important;
-        padding: 6px 14px !important;
-        font-size: 0.85rem !important;
-        font-weight: bold !important;
-        min-height: auto !important;
-        display: inline-flex;
-        align-items: center;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
-      }
-
-      .logo-mobile {
-        height: 38px;
-        width: auto;
-        max-width: 140px;
-        object-fit: contain;
-      }
-
+      body { overflow-x: hidden; margin: 0; padding: 0; }
+      .navbar-mobile-header { background-color: #ffffff !important; border-bottom: 2px solid #fffecd; height: 62px; position: sticky; top: 0; z-index: 1045; }
+      .btn-menu-amarillo { background-color: #fffecd !important; color: #008394 !important; border: 1.5px solid #d4d399 !important; border-radius: 20px !important; padding: 6px 14px !important; font-size: 0.85rem !important; font-weight: bold !important; display: inline-flex; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+      .logo-mobile { height: 38px; width: auto; max-width: 140px; object-fit: contain; }
       @media (min-width: 992px) {
-        #sidebar-container {
-          width: 260px !important;
-          min-width: 260px !important;
-          position: sticky;
-          top: 0;
-          height: 100vh;
-          overflow-y: auto;
-        }
-        .btn-close-sidebar {
-          display: none !important;
-        }
+        #sidebar-container { width: 260px !important; min-width: 260px !important; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+        .btn-close-sidebar { display: none !important; }
       }
-
       @media (max-width: 991.98px) {
-        #sidebar-container {
-          position: fixed !important;
-          top: 0 !important;
-          left: 0 !important;
-          width: 280px !important;
-          max-width: 82% !important;
-          height: 100vh !important;
-          z-index: 1060 !important;
-          overflow-y: auto !important;
-          background-color: #fffecd !important;
-          transform: translateX(-100%) !important;
-          transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-          box-shadow: none;
-        }
-
-        #sidebar-container.active-mobile {
-          transform: translateX(0) !important;
-          box-shadow: 5px 0 20px rgba(0, 0, 0, 0.3) !important;
-        }
-
-        .container {
-          padding-left: 12px !important;
-          padding-right: 12px !important;
-          max-width: 100% !important;
-        }
+        #sidebar-container { position: fixed !important; top: 0 !important; left: 0 !important; width: 280px !important; max-width: 82% !important; height: 100vh !important; z-index: 1060 !important; overflow-y: auto !important; background-color: #fffecd !important; transform: translateX(-100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        #sidebar-container.active-mobile { transform: translateX(0) !important; box-shadow: 5px 0 20px rgba(0,0,0,0.3) !important; }
       }
-
-      #sidebar-overlay {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
-        background-color: rgba(0, 0, 0, 0.45);
-        z-index: 1055;
-        backdrop-filter: blur(2px);
-      }
-      #sidebar-overlay.active {
-        display: block;
-      }
-
-      .card-profile-header {
-        background-color: #fffecdd9 !important;
-        border: none;
-        border-radius: 16px;
-      }
-
-      .profile-main-avatar {
-        background-image: url(anne.jpg);
-        background-size: cover;
-        background-position: center;
-        width: 130px;
-        height: 130px;
-        border-radius: 50%;
-        border: 4px solid #ffffff;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.12);
-        margin: 0 auto;
-      }
-
-      /* Pestañas estilo Tumblr */
-      .tumblr-tabs {
-        display: flex;
-        justify-content: center;
-        gap: 30px;
-        border-bottom: 2px solid #e2e1a8;
-        margin-bottom: 24px;
-        padding-bottom: 0;
-      }
-
-      .tumblr-tab-btn {
-        background: transparent;
-        border: none;
-        font-weight: 700;
-        color: #666;
-        font-size: 1rem;
-        padding-bottom: 10px;
-        cursor: pointer;
-        position: relative;
-        min-height: auto !important;
-      }
-
-      .tumblr-tab-btn.active {
-        color: #008394;
-      }
-
-      .tumblr-tab-btn.active::after {
-        content: '';
-        position: absolute;
-        bottom: -2px;
-        left: 0;
-        width: 100%;
-        height: 3px;
-        background-color: #008394;
-        border-radius: 2px;
-      }
-
-      /* Tarjetas de Diplomas */
-      .diploma-card {
-        background: #ffffff;
-        border: 1.5px solid #e2e8f0;
-        border-radius: 16px;
-        padding: 20px;
-        text-align: center;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.02);
-        transition: transform 0.2s;
-      }
-      .diploma-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 6px 15px rgba(0,0,0,0.06);
-      }
-      .diploma-icon {
-        font-size: 2.5rem;
-        color: #f59e0b;
-        margin-bottom: 10px;
-      }
-
-      #toast-notificacion {
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        z-index: 9999;
-        min-width: 280px;
-        max-width: 360px;
-        background-color: #ffffff;
-        border-left: 5px solid #008394;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.15);
-        border-radius: 8px;
-        padding: 12px 16px;
-        display: none;
-        opacity: 0;
-        transition: opacity 0.3s ease-in-out;
-      }
-      #toast-notificacion.show {
-        display: block;
-        opacity: 1;
-      }
+      #sidebar-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: rgba(0,0,0,0.45); z-index: 1055; backdrop-filter: blur(2px); }
+      #sidebar-overlay.active { display: block; }
+      .card-profile-header { background-color: #fffecdd9 !important; border: none; border-radius: 16px; }
+      .profile-main-avatar { background-size: cover; background-position: center; width: 130px; height: 130px; border-radius: 50%; border: 4px solid #ffffff; box-shadow: 0 4px 10px rgba(0,0,0,0.12); margin: 0 auto; }
+      .tumblr-tabs { display: flex; justify-content: center; gap: 30px; border-bottom: 2px solid #e2e1a8; margin-bottom: 24px; }
+      .tumblr-tab-btn { background: transparent; border: none; font-weight: 700; color: #666; font-size: 1rem; padding-bottom: 10px; cursor: pointer; position: relative; }
+      .tumblr-tab-btn.active { color: #008394; }
+      .tumblr-tab-btn.active::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 100%; height: 3px; background-color: #008394; border-radius: 2px; }
+      .diploma-card { background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 20px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
+      .diploma-icon { font-size: 2.5rem; color: #f59e0b; margin-bottom: 10px; }
     </style>
   </head>
   <body class="back">
-
-    <div id="toast-notificacion" class="shadow-sm">
-      <div class="d-flex align-items-center justify-content-between">
-        <div class="d-flex align-items-center">
-          <i class="fa fa-info-circle text-info fa-lg mr-2" id="toast-icon"></i>
-          <div>
-            <h6 class="mb-0 font-weight-bold" style="color: #008394; font-size: 0.9rem;">WhiteArt</h6>
-            <small class="text-dark" id="toast-mensaje" style="font-size: 0.82rem;">Notificación</small>
-          </div>
-        </div>
-        <button type="button" class="close ml-3 p-0 bg-transparent border-0" onclick="ocultarToast()" style="font-size: 1.2rem;">&times;</button>
-      </div>
-    </div>
 
     <div id="sidebar-overlay"></div>
 
     <header class="navbar-mobile-header d-flex justify-content-between align-items-center d-lg-none px-3 shadow-sm">
       <button class="btn btn-menu-amarillo" type="button" id="btnToggleSidebar">
-        <i class="fa fa-bars mr-2"></i>
-        <span>Menú</span>
+        <i class="fas fa-bars mr-2"></i><span>Menú</span>
       </button>
       <img src="WhiteArt.png" class="logo-mobile" alt="WhiteArt">
     </header>
 
     <div class="d-flex flex-column flex-lg-row min-vh-100 pb-5">
-
-        <!-- SIDEBAR / MENÚ LATERAL ACTUALIZADO -->
         <aside id="sidebar-container" class="bg-primary flex-shrink-0">
             <div class="d-flex justify-content-end p-2 d-lg-none">
-              <button type="button" class="btn text-dark border-0 bg-transparent btn-close-sidebar" id="btnCloseSidebar" style="min-height: auto; font-size: 1.2rem;">
-                <i class="fa fa-times"></i>
-              </button>
+              <button type="button" class="btn text-dark border-0 bg-transparent btn-close-sidebar" id="btnCloseSidebar"><i class="fas fa-times"></i></button>
             </div>
-
             <div class="logo menu text-center py-2 py-lg-4">
                 <img src="WhiteArtAmarillo.png" class="img-fluid" width="130" height="130" alt="WhiteArt">
             </div>
-            
             <div class="menu px-3">
                 <a href="Dashboard.html" class="d-block p-3 bg-bluee"><i class="icon ion-md-book mr-3 lead"></i>Cursos</a>
                 <a href="busqueda.html" class="d-block p-3 bg-bluee"><i class="icon ion-md-compass mr-3 lead"></i>Búsqueda</a>
@@ -259,168 +73,62 @@
             </div>
         </aside>
 
-        <!-- ÁREA PRINCIPAL -->
         <main class="flex-grow-1 p-2 p-sm-3 p-md-4">
             <div class="container my-3 my-lg-4" style="max-width: 900px;">
-               
-               <!-- TARJETA PRINCIPAL DEL PERFIL (Sin los botones de obras) -->
                <div class="card card-profile-header shadow-sm p-3 p-sm-4 text-center mb-4">
-                    <div class="profile-main-avatar mb-3"></div>
-
-                    <h3 class="mb-0 font-weight-bold" style="color: #008394;">ANNE13</h3>
-                    <p class="text-muted mb-2 font-weight-bold" style="font-size: 0.95rem;">Anne Jimenez Ramirez</p>
-
+                    <div id="avatarPerfil" class="profile-main-avatar mb-3" style="background-image: url('anne.jpg');"></div>
+                    <h3 id="nombreUsuario" class="mb-0 font-weight-bold" style="color: #008394;">Cargando...</h3>
+                    <p id="nombreCompleto" class="text-muted mb-2 font-weight-bold" style="font-size: 0.95rem;">Cargando...</p>
                     <div class="my-2">
                         <p class="letra mb-1" style="font-size: 1.4rem;">Descripción</p>
-                        <p class="text-dark mb-3 px-md-5" style="font-size: 0.92rem; line-height: 1.5;">
-                          Estudiante de diseño gráfico. Me gusta mucho dibujar, editar y las fresas.
-                        </p>
+                        <p id="biografiaUsuario" class="text-dark mb-3 px-md-5" style="font-size: 0.92rem; line-height: 1.5;">Cargando biografía...</p>
                     </div>
-
                     <div class="row justify-content-center text-muted mb-3" style="font-size: 0.88rem;">
-                        <div class="col-12 col-sm-auto mb-1 mb-sm-0">
-                            <i class="fa fa-envelope-o text-primary mr-1"></i> <strong>Email:</strong> Anne13jmz@hotmail.com
-                        </div>
                         <div class="col-12 col-sm-auto">
-                            <i class="fa fa-calendar-o text-primary mr-1"></i> <strong>Edad:</strong> 22 años
+                            <i class="far fa-envelope text-primary mr-1"></i> <strong>Email:</strong> <span id="emailUsuario">Cargando...</span>
                         </div>
                     </div>
-
                     <div class="d-flex justify-content-center flex-wrap">
-                        <a href="EditarPerfil.html" class="btn btn-primary bg-bluey border-0 px-4 py-2 rounded-pill shadow-sm m-1" style="font-size: 0.88rem; min-height: auto;">
-                            <i class="fa fa-pencil mr-1"></i> Editar Perfil
+                        <a href="EditarPerfil.html" class="btn btn-primary bg-bluey border-0 px-4 py-2 rounded-pill shadow-sm m-1" style="font-size: 0.88rem;">
+                            <i class="fas fa-pencil-alt mr-1"></i> Editar Perfil
                         </a>
                     </div>
                </div>
 
-               <!-- PESTAÑAS ESTILO TUMBLR -->
                <div class="tumblr-tabs">
                     <button class="tumblr-tab-btn active" onclick="cambiarPestana('publicaciones', this)">Mis Diplomas y Cursos</button>
                     <button class="tumblr-tab-btn" onclick="cambiarPestana('megusta', this)">Me gusta</button>
                     <button class="tumblr-tab-btn" onclick="cambiarPestana('siguiendo', this)">Comentarios</button>
                </div>
 
-               <!-- CONTENIDO DE PESTAÑA: DIPLOMAS Y CURSOS COMPRADOS -->
                <div id="seccionPublicaciones">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="font-weight-bold text-dark mb-0"><i class="fa fa-graduation-cap mr-2" style="color: #008394;"></i>Constancias y Diplomas Obtenidos</h5>
-                        <a href="kardex.html" class="btn btn-sm btn-outline-primary rounded-pill px-3" style="min-height: auto;">Ver Kardex Completo</a>
+                        <h5 class="font-weight-bold text-dark mb-0"><i class="fas fa-graduation-cap mr-2" style="color: #008394;"></i>Constancias y Diplomas Obtenidos</h5>
+                        <a href="kardex.html" class="btn btn-sm btn-outline-primary rounded-pill px-3">Ver Kardex Completo</a>
                     </div>
-
                     <div class="row">
-                        <!-- Diploma 1 -->
-                        <div class="col-12 col-sm-6 col-md-6 mb-3">
+                        <div class="col-12 col-sm-6 mb-3">
                             <div class="diploma-card shadow-sm">
-                                <div class="diploma-icon"><i class="fa fa-certificate"></i></div>
+                                <div class="diploma-icon"><i class="fas fa-certificate"></i></div>
                                 <h6 class="font-weight-bold text-dark mb-1">Curso Animación 2D y 3D</h6>
                                 <small class="text-muted d-block mb-2">Impartido por Mtro. Mateo Morales Cantú</small>
                                 <span class="badge badge-success px-3 py-1 mb-3">Completado 100%</span>
-                                <div>
-                                    <a href="reproducirCurso.html" class="btn btn-sm btn-primary rounded-pill px-4" style="min-height: auto; font-size: 0.8rem;">Ver Curso</a>
-                                </div>
+                                <div><a href="reproducirCurso.html" class="btn btn-sm btn-primary rounded-pill px-4">Ver Curso</a></div>
                             </div>
                         </div>
-
-                        <!-- Diploma 2 -->
-                        <div class="col-12 col-sm-6 col-md-6 mb-3">
+                        <div class="col-12 col-sm-6 mb-3">
                             <div class="diploma-card shadow-sm">
-                                <div class="diploma-icon"><i class="fa fa-certificate"></i></div>
+                                <div class="diploma-icon"><i class="fas fa-certificate"></i></div>
                                 <h6 class="font-weight-bold text-dark mb-1">Curso de Ilustración Digital</h6>
                                 <small class="text-muted d-block mb-2">Impartido por Valeria Garza Treviño</small>
                                 <span class="badge badge-success px-3 py-1 mb-3">Completado 100%</span>
-                                <div>
-                                    <a href="detalleCurso.html" class="btn btn-sm btn-primary rounded-pill px-4" style="min-height: auto; font-size: 0.8rem;">Ver Curso</a>
-                                </div>
+                                <div><a href="detalleCursoValeria.html" class="btn btn-sm btn-primary rounded-pill px-4">Ver Curso</a></div>
                             </div>
                         </div>
                     </div>
                </div>
-
-               <!-- CONTENIDO DE PESTAÑA: ME GUSTA (Maestros favoritos) -->
-               <div id="seccionMeGustan" class="d-none">
-                    <h5 class="font-weight-bold text-dark mb-3"><i class="fa fa-heart text-danger mr-2"></i>Cursos que te gustan</h5>
-                    <div class="row">
-                        <div class="col-12 col-md-6 mb-3">
-                            <div class="card border-0 shadow-sm rounded p-3 bg-white d-flex flex-row align-items-center">
-                                <img src="Mestro animacion.jpg" class="rounded-circle mr-3" style="width: 50px; height: 50px; object-fit: cover;" alt="Mateo Morales">
-                                <div>
-                                    <h6 class="font-weight-bold text-dark mb-0">Mateo Morales Cantú</h6>
-                                    <small class="text-muted font-weight-bold">CURSO ANIMACIÓN 2D Y 3D</small>
-                                    <div class="mt-1">
-                                        <a href="detalleCurso.html" class="btn btn-sm btn-primary rounded-pill px-3 py-0" style="font-size: 0.75rem;">Ver Curso</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-12 col-md-6 mb-3">
-                            <div class="card border-0 shadow-sm rounded p-3 bg-white d-flex flex-row align-items-center">
-                                <img src="Maestra arte digital.jpg" class="rounded-circle mr-3" style="width: 50px; height: 50px; object-fit: cover;" alt="Valeria Garza">
-                                <div>
-                                    <h6 class="font-weight-bold text-dark mb-0">Valeria Garza Treviño</h6>
-                                    <small class="text-muted font-weight-bold">CURSO DE ILUSTRACIÓN DIGITAL</small>
-                                    <div class="mt-1">
-                                        <a href="detalleCurso.html" class="btn btn-sm btn-primary rounded-pill px-3 py-0" style="font-size: 0.75rem;">Ver Curso</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-               </div>
-
-               <!-- CONTENIDO DE PESTAÑA: COMENTARIOS -->
-               <div id="seccionSiguiendo" class="d-none">
-                    <h5 class="font-weight-bold text-dark mb-3"><i class="fa fa-comments text-info mr-2"></i>Tus Comentarios en los Cursos</h5>
-                    <div class="list-group shadow-sm border-0 rounded overflow-hidden">
-                        <div class="list-group-item bg-white py-3 mb-2 rounded border">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <strong class="text-primary small">Curso: Animación 2D (Mtro. Mateo Morales)</strong>
-                                <small class="text-muted" style="font-size: 0.75rem;">Hace 2 días</small>
-                            </div>
-                            <p class="mb-0 text-dark small">¡Me encantaron las explicaciones del maestro Mateo! Súper recomendado para aprender desde cero.</p>
-                        </div>
-                        <div class="list-group-item bg-white py-3 rounded border">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <strong class="text-primary small">Curso: Ilustración Digital (Valeria Garza)</strong>
-                                <small class="text-muted" style="font-size: 0.75rem;">Hace 5 días</small>
-                            </div>
-                            <p class="mb-0 text-dark small">Excelente curso, los pinceles recomendados funcionaron perfecto.</p>
-                        </div>
-                    </div>
-               </div>
-
             </div>
         </main>
-
-        <footer class="fixed-bottom py-1" style="background-color: #fffecdd9; z-index: 1020;">
-            <div class="text-center">
-                <small>&copy; 2026 <b>WhiteArt</b> - Todos los derechos reservados.</small>
-            </div>
-        </footer>
-
-    </div>
-
-    <!-- MODAL CERRAR SESIÓN -->
-    <div class="modal fade" id="modalCerrarSesion" tabindex="-1" role="dialog" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content border-0 shadow-lg rounded" style="background-color: #ffffff !important; overflow: hidden;">
-          <div class="modal-header py-3 px-4 border-bottom d-flex align-items-center justify-content-between" style="background-color: #ffffff !important;">
-            <h5 class="modal-title font-weight-bold text-danger mb-0" style="font-size: 1.15rem;">
-              <i class="icon ion-md-power mr-2"></i>Cerrar Sesión
-            </h5>
-            <button type="button" class="close text-muted border-0 bg-transparent p-0 m-0" data-dismiss="modal" aria-label="Close" style="font-size: 1.4rem; line-height: 1; outline: none;">
-              <span aria-hidden="true">&times;</span>
-            </button>
-          </div>
-          <div class="modal-body p-4 text-center" style="background-color: #ffffff !important;">
-            <p class="mb-2 text-dark" style="font-size: 0.95rem;">¿Estás segur@ de que deseas cerrar sesión en <strong>WhiteArt</strong>?</p>
-            <small class="text-muted d-block">Tendrás que ingresar nuevamente para acceder a tu tablero.</small>
-          </div>
-          <div class="modal-footer py-3 px-4 border-top bg-light justify-content-center">
-            <button type="button" class="btn btn-secondary rounded-pill px-4" data-dismiss="modal" style="min-height: auto; font-size: 0.88rem;">Cancelar</button>
-            <a href="index.html" class="btn btn-danger rounded-pill px-4" style="min-height: auto; font-size: 0.88rem; line-height: 1.8;">Sí, cerrar sesión</a>
-          </div>
-        </div>
-      </div>
     </div>
 
     <script>
@@ -429,67 +137,42 @@
       const btnToggle = document.getElementById('btnToggleSidebar');
       const btnClose = document.getElementById('btnCloseSidebar');
 
-      function abrirMenu() {
-        sidebar.classList.add('active-mobile');
-        overlay.classList.add('active');
-        document.body.style.overflow = 'hidden';
-      }
-
-      function cerrarMenu() {
-        sidebar.classList.remove('active-mobile');
-        overlay.classList.remove('active');
-        document.body.style.overflow = '';
-      }
-
+      function abrirMenu() { sidebar.classList.add('active-mobile'); overlay.classList.add('active'); }
+      function cerrarMenu() { sidebar.classList.remove('active-mobile'); overlay.classList.remove('active'); }
       if (btnToggle) btnToggle.addEventListener('click', abrirMenu);
       if (btnClose) btnClose.addEventListener('click', cerrarMenu);
       if (overlay) overlay.addEventListener('click', cerrarMenu);
 
-      let toastTimer;
-      function mostrarToast(mensaje, tipo = 'success') {
-        const toast = document.getElementById('toast-notificacion');
-        const spanMensaje = document.getElementById('toast-mensaje');
-        const icon = document.getElementById('toast-icon');
-        
-        spanMensaje.innerText = mensaje;
-        if (tipo === 'success') {
-          icon.className = 'fa fa-check-circle text-success fa-lg mr-2';
-        } else {
-          icon.className = 'fa fa-info-circle text-info fa-lg mr-2';
+      document.addEventListener('DOMContentLoaded', async () => {
+        try {
+          const respuesta = await fetch('api/perfil', {
+            method: 'GET',
+            credentials: 'include',
+            headers: { 'Accept': 'application/json' }
+          });
+          const resultado = await respuesta.json();
+
+          if (respuesta.ok && resultado.ok !== false && resultado.data && resultado.data.usuario) {
+            const u = resultado.data.usuario;
+            document.getElementById('nombreUsuario').textContent = u.usuario || (u.nombre ? u.nombre.toUpperCase() : 'USUARIO');
+            document.getElementById('nombreCompleto').textContent = `${u.nombre || ''} ${u.apellido || ''}`.trim();
+            document.getElementById('biografiaUsuario').textContent = u.biografia || 'Sin descripción por el momento.';
+            document.getElementById('emailUsuario').textContent = u.email || '';
+
+         const avatarElem = document.getElementById('avatarPerfil');
+            if (avatarElem && u.foto_perfil) {
+              avatarElem.style.backgroundImage = `url('${u.foto_perfil}')`;
+            }
+          } else {
+            window.location.href = 'index.html';
+          }
+        } catch (error) {
+          console.error('Error al cargar el perfil:', error);
         }
-        
-        toast.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          ocultarToast();
-        }, 3500);
-      }
-
-      function ocultarToast() {
-        const toast = document.getElementById('toast-notificacion');
-        toast.classList.remove('show');
-      }
-
-      function cambiarPestana(pestana, btnElem) {
-        document.querySelectorAll('.tumblr-tab-btn').forEach(btn => btn.classList.remove('active'));
-        btnElem.classList.add('active');
-
-        document.getElementById('seccionPublicaciones').classList.add('d-none');
-        document.getElementById('seccionMeGustan').classList.add('d-none');
-        document.getElementById('seccionSiguiendo').classList.add('d-none');
-
-        if (pestana === 'publicaciones') {
-          document.getElementById('seccionPublicaciones').classList.remove('d-none');
-        } else if (pestana === 'megusta') {
-          document.getElementById('seccionMeGustan').classList.remove('d-none');
-        } else if (pestana === 'siguiendo') {
-          document.getElementById('seccionSiguiendo').classList.remove('d-none');
-        }
-      }
+      });
     </script>
-
-    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
   </body>
 </html>

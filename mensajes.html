@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="menu.css">
     <link rel="stylesheet" href="tablero.css">
     <link rel="stylesheet" href="style.css">
-    <title>WhiteArt - Chat de Mensajes</title>
+    <title>WhiteArt - Mensajes y Consultas</title>
 
     <style>
       body {
@@ -105,18 +105,23 @@
         display: block;
       }
 
-      /* Estilo contenedor del chat */
-      .chat-app-container {
+      /* Estilo contenedor general del chat dual */
+      .instructor-chat-layout {
         background: #ffffff;
         border-radius: 24px;
         border: 1.5px solid #e2e8f0;
         overflow: hidden;
         box-shadow: 0 10px 25px rgba(0,0,0,0.05);
-        max-width: 650px;
-        margin: 0 auto;
       }
 
-      /* Cabecera azul del chat */
+      /* Panel izquierdo: Conversación activa */
+      .chat-main-panel {
+        display: flex;
+        flex-direction: column;
+        height: 540px;
+        border-right: 1.5px solid #e2e8f0;
+      }
+
       .chat-header {
         background-color: #2563eb;
         color: white;
@@ -132,10 +137,9 @@
         border: 2px solid white;
       }
 
-      /* Cuerpo del chat */
       .chat-body {
         padding: 20px;
-        height: 480px;
+        flex-grow: 1;
         overflow-y: auto;
         background-color: #ffffff;
       }
@@ -149,7 +153,7 @@
         margin-bottom: 6px;
         line-height: 1.4;
       }
-      /* Mensajes recibidos (izq - Maestro) */
+      /* Mensajes recibidos del maestro (izq) */
       .message-received {
         background-color: #f1f5f9;
         color: #1e293b;
@@ -157,7 +161,7 @@
         margin-right: auto;
         border: 1px solid #e2e8f0;
       }
-      /* Mensajes enviados (der - Alumna) */
+      /* Mensajes enviados por la alumna (der) */
       .message-sent {
         background-color: #e0e7ff;
         color: #1e3a8a;
@@ -171,14 +175,9 @@
         margin-bottom: 12px;
         display: block;
       }
-      .time-left {
-        text-align: left;
-      }
-      .time-right {
-        text-align: right;
-      }
+      .time-left { text-align: left; }
+      .time-right { text-align: right; }
 
-      /* Imagen enviada en el chat */
       .chat-img-preview {
         max-width: 220px;
         border-radius: 12px;
@@ -186,7 +185,6 @@
         display: block;
       }
 
-      /* Barra inferior de escritura */
       .chat-footer {
         background-color: #e0e7ff;
         padding: 12px 20px;
@@ -203,11 +201,8 @@
         flex-grow: 1;
         box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
       }
-      .chat-input:focus {
-        outline: none;
-      }
+      .chat-input:focus { outline: none; }
 
-      /* Botón circular azul con la imagen de galería integrada */
       .gallery-send-btn {
         background-color: #2563eb;
         width: 44px;
@@ -222,22 +217,58 @@
         padding: 0;
         flex-shrink: 0;
       }
-      .gallery-send-btn:hover {
-        transform: scale(1.08);
-      }
+      .gallery-send-btn:hover { transform: scale(1.08); }
       .gallery-send-btn img {
         width: 22px;
         height: 22px;
         object-fit: contain;
-        filter: brightness(0) invert(1); /* Vuelve el icono blanco para que contraste perfecto con el botón azul */
+        filter: brightness(0) invert(1);
       }
 
-      .typing-indicator {
-        font-size: 0.78rem;
-        color: #2563eb;
-        font-weight: 500;
-        margin-top: 5px;
-        margin-bottom: 10px;
+      /* Panel derecho: Lista de chats de maestros */
+      .chats-sidebar-panel {
+        background-color: #f8fafc;
+        height: 540px;
+        display: flex;
+        flex-direction: column;
+      }
+      .chats-sidebar-header {
+        padding: 15px 20px;
+        border-bottom: 1px solid #e2e8f0;
+        font-weight: bold;
+        color: #1e293b;
+        font-size: 0.95rem;
+        background-color: #f1f5f9;
+      }
+      .chats-list-container {
+        overflow-y: auto;
+        flex-grow: 1;
+        padding: 10px;
+      }
+      .chat-contact-item {
+        display: flex;
+        align-items: center;
+        padding: 12px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: background 0.2s;
+        margin-bottom: 6px;
+        text-decoration: none !important;
+      }
+      .chat-contact-item:hover {
+        background-color: #e2e8f0;
+      }
+      .chat-contact-item.active {
+        background-color: #e0e7ff;
+        border: 1px solid #c7d2fe;
+      }
+      .contact-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 12px;
+        border: 1.5px solid #2563eb;
       }
 
       #toast-notificacion {
@@ -290,7 +321,7 @@
 
     <div class="d-flex flex-column flex-lg-row min-vh-100 pb-5">
         
-        <!-- MENÚ LATERAL AMARILLO (Cursos abajo de Perfil) -->
+        <!-- MENÚ LATERAL AMARILLO -->
         <aside id="sidebar-container" class="bg-primary flex-shrink-0">
             <div class="d-flex justify-content-end p-2 d-lg-none">
               <button type="button" class="btn text-dark border-0 bg-transparent btn-close-sidebar" id="btnCloseSidebar" style="min-height: auto; font-size: 1.2rem;">
@@ -312,70 +343,134 @@
             </div>
         </aside>
 
-        <!-- CONTENIDO PRINCIPAL: CHAT DE MENSAJES -->
+        <!-- CONTENIDO PRINCIPAL: BANDEJA DE MENSAJES Y CHAT -->
         <main class="flex-grow-1 p-2 p-sm-3 p-md-4">
-          <div class="container-fluid" style="max-width: 800px;">
+          <div class="container-fluid" style="max-width: 1050px;">
             
             <h3 class="text-center font-weight-bold mb-4" style="color: #2563eb;">Chat de Consultas</h3>
 
-            <!-- INTERFAZ DEL CHAT -->
-            <div class="chat-app-container">
-              
-              <!-- Cabecera del chat con el maestro Mateo -->
-              <div class="chat-header">
-                <a href="detalleCurso.html" class="text-white mr-3" style="font-size: 1.3rem;"><i class="fa fa-angle-left"></i></a>
-                <img src="Mestro animacion.jpg" class="chat-header-avatar mr-3" alt="Mateo Morales">
-                <div>
-                  <h6 class="mb-0 font-weight-bold" style="font-size: 1rem;">Mateo Morales Cantú</h6>
-                  <small style="font-size: 0.75rem; opacity: 0.85;">En línea • Curso Animación 2D y 3D</small>
-                </div>
-              </div>
-
-              <!-- Cuerpo de mensajes con conversación real sobre animación 2D -->
-              <div class="chat-body" id="cuerpoChat">
+            <!-- ESTRUCTURA DUAL DE CHAT -->
+            <div class="instructor-chat-layout">
+              <div class="row no-gutters">
                 
-                <div class="message-bubble message-sent">
-                  ¡Hola maestro Mateo! Tengo una duda con la lección de animación 2D. En el ejercicio del salto, ¿en qué fotograma clave me recomienda colocar el estiramiento máximo del personaje?
-                </div>
-                <small class="message-time time-right">16:15</small>
+                <!-- PANEL IZQUIERDO: CONVERSACIÓN ACTIVA CON EL MAESTRO -->
+                <div class="col-12 col-lg-8 chat-main-panel">
+                  
+                  <div class="chat-header">
+                    <img src="Mestro animacion.jpg" class="chat-header-avatar mr-3" alt="Mateo Morales">
+                    <div>
+                      <h6 class="mb-0 font-weight-bold" style="font-size: 1rem;">Mateo Morales Cantú</h6>
+                      <small style="font-size: 0.75rem; opacity: 0.85;">En línea • Curso Animación 2D y 3D</small>
+                    </div>
+                  </div>
 
-                <div class="message-bubble message-received">
-                  ¡Hola! Qué buena pregunta. El estiramiento (stretch) máximo debes colocarlo justo en el fotograma anterior y posterior al punto más alto del salto (el punto de máxima elongación).
-                </div>
-                <small class="message-time time-left">16:18</small>
+                  <div class="chat-body" id="cuerpoChat">
+                    
+                    <div class="message-bubble message-sent">
+                      ¡Hola maestro Mateo! Tengo una duda con la lección de animación 2D. En el ejercicio del salto, ¿en qué fotograma clave me recomienda colocar el estiramiento máximo del personaje?
+                    </div>
+                    <small class="message-time time-right">16:15</small>
 
-                <div class="message-bubble message-received">
-                  Te sugiero revisar también el espaciado para que la gravedad se sienta natural al caer.
-                </div>
-                <small class="message-time time-left">16:19</small>
+                    <div class="message-bubble message-received">
+                      ¡Hola! Qué buena pregunta. El estiramiento (stretch) máximo debes colocarlo justo en el fotograma anterior y posterior al punto más alto del salto.
+                    </div>
+                    <small class="message-time time-left">16:18</small>
 
-                <div class="message-bubble message-sent">
-                  ¡Muchas gracias maestro! Ya entendí, lo voy a aplicar en mi storyboard y le subo el avance al tablero.
-                </div>
-                <small class="message-time time-right">16:22</small>
+                    <div class="message-bubble message-received">
+                      Te sugiero revisar también el espaciado para que la gravedad se sienta natural al caer.
+                    </div>
+                    <small class="message-time time-left">16:19</small>
 
-                <div class="message-bubble message-received">
-                  ¡Perfecto! Quedo al pendiente de tu avance. Mucho éxito con el ejercicio.
-                </div>
-                <small class="message-time time-left">16:23</small>
+                    <div class="message-bubble message-sent">
+                      ¡Muchas gracias maestro! Ya entendí, lo voy a aplicar en mi storyboard.
+                    </div>
+                    <small class="message-time time-right">16:22</small>
 
-                <!-- Indicador de escribiendo -->
-                <div class="typing-indicator" id="indicadorEscribiendo">
-                  Mateo está escribiendo...
+                  </div>
+
+                  <div class="chat-footer">
+                    <input type="text" class="chat-input" id="inputMensaje" placeholder="Escribir mensaje..." onkeypress="manejarEnter(event)">
+                    
+                    <label class="gallery-send-btn mb-0" title="Enviar imagen desde galería" style="cursor: pointer;">
+                      <img src="galeria.png" alt="Galería">
+                      <input type="file" accept="image/*" style="display: none;" onchange="enviarImagenChat(event)">
+                    </label>
+                  </div>
+
+                </div>
+
+                <!-- PANEL DERECHO: BANDEJA DE MAESTROS -->
+                <div class="col-12 col-lg-4 chats-sidebar-panel">
+                  <div class="chats-sidebar-header">
+                    <i class="fa fa-comments mr-2 text-primary"></i> Mis Maestros
+                  </div>
+                  
+                  <div class="chats-list-container">
+                    
+                    <!-- Chat activo: Mateo Morales -->
+                    <div class="chat-contact-item active">
+                      <img src="Mestro animacion.jpg" class="contact-avatar" alt="Mateo">
+                      <div class="flex-grow-1 overflow-hidden">
+                        <div class="d-flex justify-content-between align-items-center">
+                          <h6 class="font-weight-bold mb-0 text-dark" style="font-size: 0.88rem;">Mateo Morales</h6>
+                          <small class="text-muted" style="font-size: 0.7rem;">16:22</small>
+                        </div>
+                        <p class="text-muted small mb-0 text-truncate">¡Muchas gracias maestro! Ya entendí...</p>
+                      </div>
+                    </div>
+
+                    <!-- Maestra 2: Valeria Garza -->
+                    <div class="chat-contact-item" onclick="mostrarToast('Abriendo chat con Valeria Garza...', 'info')">
+                      <img src="maestra arte digital.jpg" class="contact-avatar" alt="Valeria">
+                      <div class="flex-grow-1 overflow-hidden">
+                        <div class="d-flex justify-content-between align-items-center">
+                          <h6 class="font-weight-bold mb-0 text-dark" style="font-size: 0.88rem;">Valeria Garza</h6>
+                          <small class="text-muted" style="font-size: 0.7rem;">Ayer</small>
+                        </div>
+                        <p class="text-muted small mb-0 text-truncate">Revisa la paleta de colores del curso 2...</p>
+                      </div>
+                    </div>
+
+                    <!-- Maestra 3: Ximena Rangel -->
+                    <div class="chat-contact-item" onclick="mostrarToast('Abriendo chat con Ximena Rangel...', 'info')">
+                      <img src="Maestra fotografia.jpg" class="contact-avatar" alt="Ximena">
+                      <div class="flex-grow-1 overflow-hidden">
+                        <div class="d-flex justify-content-between align-items-center">
+                          <h6 class="font-weight-bold mb-0 text-dark" style="font-size: 0.88rem;">Ximena Rangel</h6>
+                          <small class="text-muted" style="font-size: 0.7rem;">18 Oct</small>
+                        </div>
+                        <p class="text-muted small mb-0 text-truncate">Excelente toma urbana de práctica...</p>
+                      </div>
+                    </div>
+
+                    <!-- Maestro 4: Damián Garza -->
+                    <div class="chat-contact-item" onclick="mostrarToast('Abriendo chat con Damián Garza...', 'info')">
+                      <img src="Maestro poesia.jpg" class="contact-avatar" alt="Damián">
+                      <div class="flex-grow-1 overflow-hidden">
+                        <div class="d-flex justify-content-between align-items-center">
+                          <h6 class="font-weight-bold mb-0 text-dark" style="font-size: 0.88rem;">Damián Garza</h6>
+                          <small class="text-muted" style="font-size: 0.7rem;">15 Oct</small>
+                        </div>
+                        <p class="text-muted small mb-0 text-truncate">Hermosos versos en tu entrega...</p>
+                      </div>
+                    </div>
+
+                    <!-- Maestra 5: Sofía Alanís -->
+                    <div class="chat-contact-item" onclick="mostrarToast('Abriendo chat con Sofía Alanís...', 'info')">
+                      <img src="maestra arte tradicional.jpg" class="contact-avatar" alt="Sofía">
+                      <div class="flex-grow-1 overflow-hidden">
+                        <div class="d-flex justify-content-between align-items-center">
+                          <h6 class="font-weight-bold mb-0 text-dark" style="font-size: 0.88rem;">Sofía Alanís</h6>
+                          <small class="text-muted" style="font-size: 0.7rem;">10 Oct</small>
+                        </div>
+                        <p class="text-muted small mb-0 text-truncate">Cuida la textura del óleo en el lienzo...</p>
+                      </div>
+                    </div>
+
+                  </div>
                 </div>
 
               </div>
-
-              <!-- Barra inferior de escritura (Con el botón azul con la imagen de galería que permite subir imágenes) -->
-              <div class="chat-footer">
-                <input type="text" class="chat-input" id="inputMensaje" placeholder="Escribir..." onkeypress="manejarEnter(event)">
-                
-                <label class="gallery-send-btn mb-0" title="Enviar imagen desde galería" style="cursor: pointer;">
-                  <img src="galeria.png" alt="Galería">
-                  <input type="file" accept="image/*" style="display: none;" onchange="enviarImagenChat(event)">
-                </label>
-              </div>
-
             </div>
 
           </div>
@@ -435,13 +530,12 @@
       if (btnClose) btnClose.addEventListener('click', cerrarMenu);
       if (overlay) overlay.addEventListener('click', cerrarMenu);
 
-      // Función para enviar mensaje de texto en el chat
+      // Función para enviar mensaje de la alumna
       function enviarMensajeChat() {
         const input = document.getElementById('inputMensaje');
         const texto = input.value.trim();
         if (texto !== '') {
           const cuerpoChat = document.getElementById('cuerpoChat');
-          const indicador = document.getElementById('indicadorEscribiendo');
           
           const nuevoMensaje = document.createElement('div');
           nuevoMensaje.className = 'message-bubble message-sent';
@@ -451,22 +545,21 @@
           hora.className = 'message-time time-right';
           hora.innerText = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-          cuerpoChat.insertBefore(nuevoMensaje, indicador);
-          cuerpoChat.insertBefore(hora, indicador);
+          cuerpoChat.appendChild(nuevoMensaje);
+          cuerpoChat.appendChild(hora);
           
           input.value = '';
           cuerpoChat.scrollTop = cuerpoChat.scrollHeight;
         }
       }
 
-      // Función para enviar una imagen seleccionada desde la galería
+      // Función para enviar imagen desde galería
       function enviarImagenChat(event) {
         const archivo = event.target.files[0];
         if (archivo) {
           const lector = new FileReader();
           lector.onload = function(e) {
             const cuerpoChat = document.getElementById('cuerpoChat');
-            const indicador = document.getElementById('indicadorEscribiendo');
 
             const contenedorImg = document.createElement('div');
             contenedorImg.className = 'message-bubble message-sent p-2';
@@ -476,11 +569,11 @@
             hora.className = 'message-time time-right';
             hora.innerText = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-            cuerpoChat.insertBefore(contenedorImg, indicador);
-            cuerpoChat.insertBefore(hora, indicador);
+            cuerpoChat.appendChild(contenedorImg);
+            cuerpoChat.appendChild(hora);
 
             cuerpoChat.scrollTop = cuerpoChat.scrollHeight;
-            mostrarToast('Imagen adjuntada correctamente', 'success');
+            mostrarToast('Imagen enviada al maestro', 'success');
           }
           lector.readAsDataURL(archivo);
         }

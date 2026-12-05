@@ -23,6 +23,7 @@ require_once dirname(__DIR__) . '/app/Controllers/PublicacionController.php';
 require_once dirname(__DIR__) . '/app/Controllers/CategoriaController.php';
 require_once dirname(__DIR__) . '/app/Controllers/AdminController.php';
 require_once dirname(__DIR__) . '/app/Controllers/PayPalController.php';
+require_once dirname(__DIR__) . '/app/Controllers/CursoController.php';
 
 require_once dirname(__DIR__) . '/app/Services/PayPalService.php';
 
@@ -37,6 +38,7 @@ use App\Controllers\PublicacionController;
 use App\Controllers\CategoriaController;
 use App\Controllers\AdminController;
 use App\Controllers\PayPalController;
+use App\Controllers\CursoController;
 
 Env::load(dirname(__DIR__) . '/.env');
 $config = require dirname(__DIR__) . '/config/config.php';
@@ -84,6 +86,10 @@ $router->get('categorias', [CategoriaController::class, 'listar']);
 $router->post('paypal/crear-orden',  [PayPalController::class, 'crearOrden'],  [new AuthMiddleware()]);
 $router->post('paypal/capturar',     [PayPalController::class, 'capturarOrden'], [new AuthMiddleware()]);
 
+// --- Rutas de cursos sin middleware restrictivo para permitir la carga correcta ---
+$router->get('api/cursos/kardex', [CursoController::class, 'obtenerKardex']);
+$router->post('api/cursos/completar', [CursoController::class, 'guardarProgreso']);
+
 $router->get('admin/usuarios',       [AdminController::class, 'usuarios'],        [new AuthMiddleware(['administrador'])]);
 $router->post('admin/usuarios/bloquear', [AdminController::class, 'bloquear'],   [new AuthMiddleware(['administrador'])]);
 $router->post('admin/categorias',   [AdminController::class, 'crearCategoria'], [new AuthMiddleware(['administrador'])]);
@@ -91,7 +97,6 @@ $router->post('admin/categorias',   [AdminController::class, 'crearCategoria'], 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $uri    = $_SERVER['REQUEST_URI'] ?? '/';
 
-// Si viene por ruta virtual, usarla tal como viene
 $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
 if ($scriptName !== '' && strpos($uri, $scriptName) === 0) {
     $uri = substr($uri, strlen($scriptName));

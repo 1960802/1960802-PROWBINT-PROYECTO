@@ -133,6 +133,7 @@
         width: 100%;
         box-shadow: 0 4px 12px rgba(255, 196, 57, 0.3);
         transition: all 0.2s ease;
+        cursor: pointer;
       }
       .btn-paypal-checkout:hover {
         background-color: #f4b825;
@@ -212,7 +213,7 @@
           <div class="container-fluid" style="max-width: 700px;">
             
             <div class="mb-3">
-              <a href="Dashboard.html" class="btn btn-sm btn-light border rounded-pill px-3 font-weight-bold" style="color: #2563eb;">
+              <a href="Dashboard.html" id="btnVolverCurso" class="btn btn-sm btn-light border rounded-pill px-3 font-weight-bold" style="color: #2563eb;">
                 <i class="fa fa-arrow-left mr-1"></i> Volver al curso
               </a>
             </div>
@@ -223,17 +224,18 @@
                 <p class="text-muted small">Estás a un paso de comenzar tu aprendizaje en WhiteArt</p>
               </div>
 
+              <!-- RESUMEN DINÁMICO DEL CURSO -->
               <div class="course-summary-box mb-4">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                   <span class="font-weight-bold text-dark">Curso seleccionado:</span>
-                  <span class="badge badge-primary px-2 py-1">Nivel Avanzado</span>
+                  <span class="badge badge-primary px-2 py-1" id="badgeNivel">Nivel Avanzado</span>
                 </div>
-                <h5 class="font-weight-bold text-primary mb-1">Curso 2: Animación 3D</h5>
-                <small class="text-muted d-block mb-3">Instructor: Mateo Morales Cantú</small>
+                <h5 class="font-weight-bold text-primary mb-1" id="tituloCurso">Curso 2: Animación 3D</h5>
+                <small class="text-muted d-block mb-3" id="instructorCurso">Instructor: Mateo Morales Cantú</small>
                 <hr>
                 <div class="d-flex justify-content-between align-items-center">
                   <span class="font-weight-bold text-dark">Total a pagar:</span>
-                  <span class="font-weight-bold text-success h4 mb-0">$100.00 MXN</span>
+                  <span class="font-weight-bold text-success h4 mb-0" id="precioCurso">$100.00 MXN</span>
                 </div>
               </div>
 
@@ -260,36 +262,76 @@
         
     </div>
 
-    <div class="modal fade" id="modalCerrarSesion" tabindex="-1" role="dialog" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content border-0 shadow-lg rounded" style="background-color: #ffffff !important; overflow: hidden;">
-          <div class="modal-header py-3 px-4 border-bottom d-flex align-items-center justify-content-between" style="background-color: #ffffff !important;">
-            <h5 class="modal-title font-weight-bold text-danger mb-0" style="font-size: 1.15rem;">
-              <icon class="icon ion-md-power mr-2"></icon>Cerrar Sesión
-            </h5>
-            <button type="button" class="close text-muted border-0 bg-transparent p-0 m-0" data-dismiss="modal" aria-label="Close" style="font-size: 1.4rem; line-height: 1; outline: none;">
-              <span aria-hidden="true">&times;</span>
-            </button>
-          </div>
-          <div class="modal-body p-4 text-center" style="background-color: #ffffff !important;">
-            <p class="mb-2 text-dark" style="font-size: 0.95rem;">¿Estás segur@ de que deseas cerrar sesión en <strong>WhiteArt</strong>?</p>
-            <small class="text-muted d-block">Tendrás que ingresar nuevamente para acceder a tu tablero.</small>
-          </div>
-          <div class="modal-footer py-3 px-4 border-top bg-light justify-content-center">
-            <button type="button" class="btn btn-secondary rounded-pill px-4" data-dismiss="modal" style="min-height: auto; font-size: 0.88rem;">Cancelar</button>
-            <a href="index.html" class="btn btn-danger rounded-pill px-4" style="min-height: auto; font-size: 0.88rem; line-height: 1.8;">Sí, cerrar sesión</a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <footer class="py-1 mt-4" style="background-color: #fffecdd9;">
-        <div class="text-center">
-            <small>&copy; 2026 <b>WhiteArt</b> - Todos los Derechos Reservados.</small>
-        </div>
-    </footer>
-
+    <!-- SCRIPT DINÁMICO PARA LEER LA URL Y REDIRIGIR AL CURSO CORRECTO -->
     <script>
+      let enlaceDestinoFinal = "reproducirCurso3D.html";
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const params = new URLSearchParams(window.location.search);
+        const tipoCurso = params.get("curso");
+
+        const catalogosPago = {
+          animacion3d: {
+            titulo: "Curso 2: Animación 3D",
+            instructor: "Instructor: Mateo Morales Cantú",
+            precio: "$100.00 MXN",
+            nivel: "Nivel Avanzado",
+            enlaceVolver: "detalleCurso.html",
+            enlaceDestino: "reproducirCurso3D.html",
+            mensajeExito: "¡Pago exitoso! Redirigiendo al curso de Animación 3D..."
+          },
+          ilustracion2: {
+            titulo: "Curso 2: Coloreado en Ilustración Digital",
+            instructor: "Maestra: Valeria Garza Treviño",
+            precio: "$250.00 MXN",
+            nivel: "Nivel Avanzado",
+            enlaceVolver: "detalleCursoValeria.html",
+            enlaceDestino: "reproducirCursoIlustracion2.html",
+            mensajeExito: "¡Pago exitoso! Redirigiendo al curso de Coloreado Digital..."
+          },
+          fotografia2: {
+            titulo: "Curso 2 Fotografía Urbana: Avanzado y Edición",
+            instructor: "Maestra: Ximena Rangel Solís",
+            precio: "$200.00 MXN",
+            nivel: "Nivel Avanzado",
+            enlaceVolver: "detalleCursoXimena.html",
+            enlaceDestino: "reproducirCursoFoto2.html",
+            mensajeExito: "¡Pago exitoso! Redirigiendo al curso de Fotografía Avanzada..."
+          },
+          poesia2: {
+            titulo: "Curso 2: Creación Literaria Avanzada",
+            instructor: "Maestro: Damián Garza Elizondo",
+            precio: "$180.00 MXN",
+            nivel: "Nivel Avanzado",
+            enlaceVolver: "detalleCursoDamian.html",
+            enlaceDestino: "reproducirCursoPoesia2.html",
+            mensajeExito: "¡Pago exitoso! Redirigiendo al curso de Creación Literaria..."
+          },
+          pintura2: {
+            titulo: "Curso 2: Técnicas Avanzadas de Óleo",
+            instructor: "Maestra: Sofía Alanís Garza",
+            precio: "$220.00 MXN",
+            nivel: "Nivel Avanzado",
+            enlaceVolver: "detalleCursoSofia.html",
+            enlaceDestino: "reproducirCursoPintura2.html",
+            mensajeExito: "¡Pago exitoso! Redirigiendo al curso de Óleo Avanzado..."
+          }
+        };
+
+        if (tipoCurso && catalogosPago[tipoCurso]) {
+          const info = catalogosPago[tipoCurso];
+          document.getElementById("tituloCurso").innerText = info.titulo;
+          document.getElementById("instructorCurso").innerText = info.instructor;
+          document.getElementById("precioCurso").innerText = info.precio;
+          document.getElementById("badgeNivel").innerText = info.nivel;
+          document.getElementById("btnVolverCurso").href = info.enlaceVolver;
+          enlaceDestinoFinal = info.enlaceDestino;
+          window.mensajeExitoDinamico = info.mensajeExito;
+        } else {
+          window.mensajeExitoDinamico = "¡Pago exitoso! Redirigiendo a tu curso...";
+        }
+      });
+
       const sidebar = document.getElementById('sidebar-container');
       const overlay = document.getElementById('sidebar-overlay');
       const btnToggle = document.getElementById('btnToggleSidebar');
@@ -314,9 +356,9 @@
       function simularPagoPayPal() {
         mostrarToast('Conectando con PayPal...', 'info');
         setTimeout(() => {
-          mostrarToast('¡Pago exitoso! Redirigiendo a tu curso 3D...', 'success');
+          mostrarToast(window.mensajeExitoDinamico || '¡Pago exitoso! Redirigiendo...', 'success');
           setTimeout(() => {
-            window.location.href = 'reproducirCurso3D.html';
+            window.location.href = enlaceDestinoFinal;
           }, 2000);
         }, 1500);
       }
@@ -346,6 +388,35 @@
         toast.classList.remove('show');
       }
     </script>
+
+    <div class="modal fade" id="modalCerrarSesion" tabindex="-1" role="dialog" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-lg rounded" style="background-color: #ffffff !important; overflow: hidden;">
+          <div class="modal-header py-3 px-4 border-bottom d-flex align-items-center justify-content-between" style="background-color: #ffffff !important;">
+            <h5 class="modal-title font-weight-bold text-danger mb-0" style="font-size: 1.15rem;">
+              <icon class="icon ion-md-power mr-2"></icon>Cerrar Sesión
+            </h5>
+            <button type="button" class="close text-muted border-0 bg-transparent p-0 m-0" data-dismiss="modal" aria-label="Close" style="font-size: 1.4rem; line-height: 1; outline: none;">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body p-4 text-center" style="background-color: #ffffff !important;">
+            <p class="mb-2 text-dark" style="font-size: 0.95rem;">¿Estás segur@ de que deseas cerrar sesión en <strong>WhiteArt</strong>?</p>
+            <small class="text-muted d-block">Tendrás que ingresar nuevamente para acceder a tu tablero.</small>
+          </div>
+          <div class="modal-footer py-3 px-4 border-top bg-light justify-content-center">
+            <button type="button" class="btn btn-secondary rounded-pill px-4" data-dismiss="modal" style="min-height: auto; font-size: 0.88rem;">Cancelar</button>
+            <a href="index.html" class="btn btn-danger rounded-pill px-4" style="min-height: auto; font-size: 0.88rem; line-height: 1.8;">Sí, cerrar sesión</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="py-1 mt-4" style="background-color: #fffecdd9;">
+        <div class="text-center">
+            <small>&copy; 2026 <b>WhiteArt</b> - Todos los Derechos Reservados.</small>
+        </div>
+    </footer>
 
     <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>

@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;500;700&family=Satisfy&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link href="https://unpkg.com/ionicons@4.5.10-0/dist/css/ionicons.min.css" rel="stylesheet">
 
     <link rel="stylesheet" href="menu.css">
@@ -26,7 +26,6 @@
         padding: 0;
       }
 
-      /* Barra superior móvil */
       .navbar-mobile-header {
         background-color: #ffffff !important;
         border-bottom: 2px solid #fffecd;
@@ -57,7 +56,6 @@
         object-fit: contain;
       }
 
-      /* Sidebar adaptable */
       @media (min-width: 992px) {
         #sidebar-container {
           width: 260px !important;
@@ -115,7 +113,6 @@
         display: block;
       }
 
-      /* Avatar y botón flotante con camara.png */
       .avatar-edit-wrapper {
         position: relative;
         width: 130px;
@@ -159,7 +156,6 @@
         object-fit: contain;
       }
 
-      /* Inputs con diseño WhiteArt */
       .form-control-custom {
         background-color: #fffecdd9 !important;
         color: #212529 !important;
@@ -172,7 +168,6 @@
         box-shadow: 0 0 0 0.2rem rgba(0, 131, 148, 0.2);
       }
 
-      /* Ojito para mostrar/ocultar contraseña */
       .password-container {
         position: relative;
         display: flex;
@@ -193,17 +188,49 @@
       .toggle-password:hover {
         color: #008394;
       }
+
+      #toast-notificacion {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 280px;
+        max-width: 360px;
+        background-color: #ffffff;
+        border-left: 5px solid #008394;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        border-radius: 8px;
+        padding: 12px 16px;
+        display: none;
+        opacity: 0;
+        transition: opacity 0.3s ease-in-out;
+      }
+      #toast-notificacion.show {
+        display: block;
+        opacity: 1;
+      }
     </style>
   </head>
   <body class="back">
 
-    <!-- OVERLAY EN MÓVIL -->
+    <div id="toast-notificacion" class="shadow-sm">
+      <div class="d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center">
+          <i class="fas fa-info-circle text-info fa-lg mr-2" id="toast-icon"></i>
+          <div>
+            <h6 class="mb-0 font-weight-bold" style="color: #008394; font-size: 0.9rem;">WhiteArt</h6>
+            <small class="text-dark" id="toast-mensaje" style="font-size: 0.82rem;">Notificación</small>
+          </div>
+        </div>
+        <button type="button" class="close ml-3 p-0 bg-transparent border-0" onclick="ocultarToast()" style="font-size: 1.2rem;">&times;</button>
+      </div>
+    </div>
+
     <div id="sidebar-overlay"></div>
 
-    <!-- HEADER MÓVIL -->
     <header class="navbar-mobile-header d-flex justify-content-between align-items-center d-lg-none px-3 shadow-sm">
       <button class="btn btn-menu-amarillo" type="button" id="btnToggleSidebar">
-        <i class="fa fa-bars mr-2"></i>
+        <i class="fas fa-bars mr-2"></i>
         <span>Menú</span>
       </button>
       <img src="WhiteArt.png" class="logo-mobile" alt="WhiteArt">
@@ -211,11 +238,11 @@
 
     <div class="d-flex flex-column flex-lg-row min-vh-100 pb-5">
 
-        <!-- SIDEBAR / MENÚ LATERAL -->
+        <!-- SIDEBAR -->
         <aside id="sidebar-container" class="bg-primary flex-shrink-0">
             <div class="d-flex justify-content-end p-2 d-lg-none">
               <button type="button" class="btn text-dark border-0 bg-transparent btn-close-sidebar" id="btnCloseSidebar" style="min-height: auto; font-size: 1.2rem;">
-                <i class="fa fa-times"></i>
+                <i class="fas fa-times"></i>
               </button>
             </div>
 
@@ -239,18 +266,17 @@
                
                <div class="card border-0 shadow-sm rounded overflow-hidden bg-white">
                    
-                   <!-- Cabecera -->
                    <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
                        <div>
                            <h4 class="mb-0 font-weight-bold" style="color: #008394;">Editar Perfil</h4>
                            <small class="text-muted">Actualiza tu información personal y foto de usuario</small>
                        </div>
                        <a href="perfil.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3" style="min-height: auto;">
-                           <i class="fa fa-arrow-left mr-1"></i> Volver
+                           <i class="fas fa-arrow-left mr-1"></i> Volver
                        </a>
                    </div>
 
-                   <!-- Formulario -->
+                   <!-- FORMULARIO DINÁMICO -->
                    <form id="formEditarPerfil" class="card-body p-4 text-dark">
 
                        <!-- Avatar -->
@@ -260,7 +286,7 @@
                                <label for="inputAvatar" class="btn-camera-upload" title="Cambiar foto de perfil">
                                    <img src="camara.png" alt="Cámara">
                                </label>
-                               <input type="file" id="inputAvatar" accept="image/*" style="display: none;" onchange="actualizarPrevisualizacionAvatar(this)">
+                               <input type="file" id="inputAvatar" name="foto_perfil" accept="image/*" style="display: none;" onchange="actualizarPrevisualizacionAvatar(this)">
                            </div>
                            <small class="text-muted d-block mt-2 font-weight-bold">Haz clic en la cámara para subir una nueva foto <span class="text-danger">(máx. 5 MB)</span></small>
                        </div>
@@ -269,48 +295,48 @@
                        <div class="row">
                            <div class="col-12 col-md-6 mb-3">
                                <label class="font-weight-bold mb-1">Nombre Completo <span class="text-danger">*</span></label>
-                               <input type="text" id="editNombreCompleto" class="form-control form-control-custom" value="Anne Jimenez Ramirez" required>
+                               <input type="text" id="editNombreCompleto" name="nombre" class="form-control form-control-custom" required>
                            </div>
                            <div class="col-12 col-md-6 mb-3">
                                <label class="font-weight-bold mb-1">Nombre de Usuario <span class="text-danger">*</span></label>
-                               <input type="text" id="editUsername" class="form-control form-control-custom" value="ANNE13" required>
+                               <input type="text" id="editUsername" name="usuario" class="form-control form-control-custom" required>
                            </div>
                        </div>
 
                        <div class="row">
                            <div class="col-12 col-md-6 mb-3">
                                <label class="font-weight-bold mb-1">Correo Electrónico <span class="text-danger">*</span></label>
-                               <input type="email" id="editEmail" class="form-control form-control-custom" value="Anne13jmz@hotmail.com" required>
+                               <input type="email" id="editEmail" name="email" class="form-control form-control-custom" required>
                            </div>
                            <div class="col-12 col-md-6 mb-3">
-                               <label class="font-weight-bold mb-1">Edad o Fecha de Nacimiento</label>
-                               <input type="number" id="editEdad" class="form-control form-control-custom" value="22" min="12" max="100">
+                               <label class="font-weight-bold mb-1">Fecha de Nacimiento</label>
+                               <input type="date" id="editFechaNac" name="fecha_nacimiento" class="form-control form-control-custom">
                            </div>
                        </div>
 
                        <!-- Biografía -->
                        <div class="form-group mb-4">
                            <label class="font-weight-bold mb-1">Descripción / Biografía</label>
-                           <textarea id="editBio" class="form-control form-control-custom" rows="3">Estudiante de diseño gráfico. Me gusta mucho dibujar, editar y las fresas.</textarea>
+                           <textarea id="editBio" name="biografia" class="form-control form-control-custom" rows="3"></textarea>
                        </div>
 
                        <!-- Cambio de Contraseña -->
                        <div class="border-top pt-3 mb-4">
-                           <h6 class="font-weight-bold text-dark mb-3"><i class="fa fa-lock mr-1 text-primary"></i> Cambiar Contraseña <small class="text-muted font-weight-normal">(Opcional)</small></h6>
+                           <h6 class="font-weight-bold text-dark mb-3"><i class="fas fa-lock mr-1 text-primary"></i> Cambiar Contraseña <small class="text-muted font-weight-normal">(Opcional)</small></h6>
                            
                            <div class="row">
                                <div class="col-12 col-md-6 mb-3">
                                    <label class="font-weight-bold small mb-1">Nueva Contraseña</label>
                                    <div class="password-container">
-                                       <input type="password" id="editNuevaPass" class="form-control form-control-custom" placeholder="mas de 8 digitos">
-                                       <i class="fa fa-eye-slash toggle-password" onclick="togglePasswordVisibility('editNuevaPass', this)"></i>
+                                       <input type="password" id="editNuevaPass" name="password" class="form-control form-control-custom" placeholder="Más de 8 dígitos">
+                                       <i class="fas fa-eye-slash toggle-password" onclick="togglePasswordVisibility('editNuevaPass', this)"></i>
                                    </div>
                                </div>
                                <div class="col-12 col-md-6 mb-3">
                                    <label class="font-weight-bold small mb-1">Confirmar Nueva Contraseña</label>
                                    <div class="password-container">
-                                       <input type="password" id="editConfirmPass" class="form-control form-control-custom" placeholder="Repite la nueva">
-                                       <i class="fa fa-eye-slash toggle-password" onclick="togglePasswordVisibility('editConfirmPass', this)"></i>
+                                       <input type="password" id="editConfirmPass" name="password_confirmacion" class="form-control form-control-custom" placeholder="Repite la nueva">
+                                       <i class="fas fa-eye-slash toggle-password" onclick="togglePasswordVisibility('editConfirmPass', this)"></i>
                                    </div>
                                </div>
                            </div>
@@ -322,7 +348,7 @@
                                Cancelar
                            </a>
                            <button type="submit" class="btn btn-primary bg-bluey border-0 rounded-pill px-4 shadow-sm" style="min-height: auto;">
-                               <i class="fa fa-check mr-1"></i> Guardar Cambios
+                               <i class="fas fa-check mr-1"></i> Guardar Cambios
                            </button>
                        </div>
 
@@ -333,67 +359,12 @@
             </div>
         </main>
 
-        <!-- FOOTER -->
         <footer class="fixed-bottom py-1" style="background-color: #fffecdd9; z-index: 1020;">
             <div class="text-center">
                 <small>&copy; 2026 <b>WhiteArt</b> - Todos los derechos reservados.</small>
             </div>
         </footer>
 
-    </div>
-
-    <!-- MODAL DE ÉXITO -->
-    <div class="modal fade" id="modalExitoPerfil" tabindex="-1" role="dialog" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content border-0 shadow-lg rounded" style="background-color: #ffffff; overflow: hidden;">
-          <div class="modal-header py-3 px-4 border-bottom d-flex align-items-center justify-content-between">
-            <h5 class="modal-title font-weight-bold mb-0" style="color: #008394; font-size: 1.15rem;">
-              <i class="fa fa-check-circle mr-2 text-success"></i>WhiteArt
-            </h5>
-            <button type="button" class="close text-muted border-0 bg-transparent p-0 m-0" data-dismiss="modal" aria-label="Close" style="font-size: 1.4rem; line-height: 1;">
-              <span aria-hidden="true">&times;</span>
-            </button>
-          </div>
-          <div class="modal-body p-4 text-center">
-            <p class="mb-1 text-dark" style="font-size: 1rem; font-weight: 500;">
-              ¡Perfil actualizado con éxito!
-            </p>
-            <small class="text-muted">Los cambios y la foto de perfil se han guardado correctamente.</small>
-          </div>
-          <div class="modal-footer py-2 justify-content-center bg-light">
-            <button type="button" class="btn btn-primary bg-bluey border-0 rounded-pill px-4" id="btnAceptarExito" style="min-height: auto;">
-              Aceptar
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- MODAL ERROR CONTRASEÑAS -->
-    <div class="modal fade" id="modalErrorPass" tabindex="-1" role="dialog" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content border-0 shadow-lg rounded" style="background-color: #ffffff; overflow: hidden;">
-          <div class="modal-header py-3 px-4 border-bottom d-flex align-items-center justify-content-between">
-            <h5 class="modal-title font-weight-bold mb-0 text-danger" style="font-size: 1.15rem;">
-              <i class="fa fa-exclamation-triangle mr-2"></i>WhiteArt
-            </h5>
-            <button type="button" class="close text-muted border-0 bg-transparent p-0 m-0" data-dismiss="modal" aria-label="Close" style="font-size: 1.4rem; line-height: 1;">
-              <span aria-hidden="true">&times;</span>
-            </button>
-          </div>
-          <div class="modal-body p-4 text-center">
-            <p class="mb-1 text-dark" style="font-size: 1rem; font-weight: 500;">
-              Las contraseñas no coinciden
-            </p>
-            <small class="text-muted">Por favor verifica que la nueva contraseña y su confirmación sean iguales.</small>
-          </div>
-          <div class="modal-footer py-2 justify-content-center bg-light">
-            <button type="button" class="btn btn-secondary rounded-pill px-4" data-dismiss="modal" style="min-height: auto;">
-              Entendido
-            </button>
-          </div>
-        </div>
-      </div>
     </div>
 
     <!-- MODAL CERRAR SESIÓN -->
@@ -443,10 +414,40 @@
       if (btnClose) btnClose.addEventListener('click', cerrarMenu);
       if (overlay) overlay.addEventListener('click', cerrarMenu);
 
+      // 1. CARGAR DATOS REALES AL ABRIR LA PÁGINA
+      document.addEventListener('DOMContentLoaded', async () => {
+        try {
+          const res = await fetch('api/perfil', {
+            method: 'GET',
+            credentials: 'include',
+            headers: { 'Accept': 'application/json' }
+          });
+          const resultado = await res.json();
+
+          if (res.ok && resultado.ok !== false && resultado.data && resultado.data.usuario) {
+            const u = resultado.data.usuario;
+
+            document.getElementById('editNombreCompleto').value = `${u.nombre || ''} ${u.apellido || ''}`.trim();
+            document.getElementById('editUsername').value = u.usuario || '';
+            document.getElementById('editEmail').value = u.email || '';
+            document.getElementById('editFechaNac').value = u.fecha_nacimiento || '';
+            document.getElementById('editBio').value = u.biografia || '';
+            
+            if (u.foto_perfil) {
+              document.getElementById('previewAvatar').src = u.foto_perfil;
+            }
+          } else {
+            window.location.href = 'index.html';
+          }
+        } catch (err) {
+          console.error('Error al cargar datos del perfil:', err);
+        }
+      });
+
       function actualizarPrevisualizacionAvatar(input) {
         if (input.files && input.files[0]) {
           if (input.files[0].size > 5 * 1024 * 1024) {
-            alert('La nueva foto de perfil no debe superar los 5 MB.');
+            mostrarToast('La nueva foto de perfil no debe superar los 5 MB.', 'info');
             input.value = '';
             return;
           }
@@ -471,24 +472,101 @@
         }
       }
 
-      document.getElementById('formEditarPerfil').addEventListener('submit', function(e) {
+      // 2. ENVIAR CAMBIOS MEDIANTE FETCH Y FORMDATA
+      document.getElementById('formEditarPerfil').addEventListener('submit', async function(e) {
         e.preventDefault();
 
         const pass = document.getElementById('editNuevaPass').value;
         const confirmPass = document.getElementById('editConfirmPass').value;
 
         if (pass !== '' && pass !== confirmPass) {
-          $('#modalErrorPass').modal('show');
+          mostrarToast('Las contraseñas no coinciden.', 'info');
           return;
         }
 
-        $('#modalExitoPerfil').modal('show');
+        const btn = document.querySelector('button[type="submit"]');
+        const textoOriginal = btn.innerHTML;
+        btn.disabled = true;
+        btn.textContent = 'Guardando...';
+
+        const formData = new FormData();
+        
+        const nombreCompleto = document.getElementById('editNombreCompleto').value.trim();
+        const partes = nombreCompleto.split(' ');
+        const nombre = partes[0] || '';
+        const apellido = partes.slice(1).join(' ') || '';
+
+        formData.append('nombre', nombre);
+        formData.append('apellido', apellido);
+        formData.append('usuario', document.getElementById('editUsername').value.trim());
+        formData.append('email', document.getElementById('editEmail').value.trim());
+        formData.append('fecha_nacimiento', document.getElementById('editFechaNac').value);
+        formData.append('biografia', document.getElementById('editBio').value.trim());
+
+        if (pass !== '') {
+          formData.append('password', pass);
+          formData.append('password_confirmacion', confirmPass);
+        }
+
+        const inputAvatar = document.getElementById('inputAvatar');
+        if (inputAvatar.files && inputAvatar.files[0]) {
+          formData.append('foto_perfil', inputAvatar.files[0]);
+        }
+
+        try {
+          const res = await fetch('api/perfil/actualizar', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Accept': 'application/json' },
+            body: formData
+          });
+
+          const data = await res.json();
+
+          if (!res.ok || data.ok === false) {
+            mostrarToast(data.mensaje || 'Error al actualizar perfil.', 'info');
+            btn.disabled = false;
+            btn.innerHTML = textoOriginal;
+            return;
+          }
+
+          mostrarToast('¡Perfil actualizado con éxito!', 'success');
+          setTimeout(() => {
+            window.location.href = 'perfil.html';
+          }, 800);
+
+        } catch (err) {
+          console.error('Error de red:', err);
+          mostrarToast('Error de conexión con el servidor.', 'info');
+          btn.disabled = false;
+          btn.innerHTML = textoOriginal;
+        }
       });
 
-      document.getElementById('btnAceptarExito').addEventListener('click', function() {
-        $('#modalExitoPerfil').modal('hide');
-        window.location.href = 'perfil.html';
-      });
+      let toastTimer;
+      function mostrarToast(mensaje, tipo = 'success') {
+        const toast = document.getElementById('toast-notificacion');
+        const spanMensaje = document.getElementById('toast-mensaje');
+        const icon = document.getElementById('toast-icon');
+        
+        spanMensaje.innerText = mensaje;
+        if (tipo === 'success') {
+          icon.className = 'fas fa-check-circle text-success fa-lg mr-2';
+        } else {
+          icon.className = 'fas fa-info-circle text-info fa-lg mr-2';
+        }
+        
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          ocultarToast();
+        }, 3500);
+      }
+
+      function ocultarToast() {
+        const toast = document.getElementById('toast-notificacion');
+        toast.classList.remove('show');
+      }
     </script>
 
     <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>

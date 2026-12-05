@@ -12,6 +12,9 @@
     <script src="https://kit.fontawesome.com/ffec4ec2ed.js" crossorigin="anonymous"></script>
     <link href="https://unpkg.com/ionicons@4.5.10-0/dist/css/ionicons.min.css" rel="stylesheet">
 
+    <!-- Librería html2pdf.js para generar y descargar el PDF automáticamente -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
     <link rel="stylesheet" href="menu.css">
     <link rel="stylesheet" href="tablero.css">
     <link rel="stylesheet" href="style.css">
@@ -140,6 +143,16 @@
         color: #475569;
       }
 
+      /* Estilos para el Diploma en la Modal */
+      .diploma-box {
+        border: 8px double #2563eb;
+        padding: 30px 20px;
+        background: #fdfdfd;
+        text-align: center;
+        font-family: 'Comfortaa', cursive, sans-serif;
+        box-shadow: inset 0 0 15px rgba(0,0,0,0.05);
+      }
+
       #toast-notificacion {
         position: fixed;
         top: 20px;
@@ -217,17 +230,22 @@
             
             <h3 class="text-center font-weight-bold mb-4" style="color: #2563eb;">Kardex Académico</h3>
 
-            <!-- RESUMEN DEL ALUMNO -->
+            <!-- RESUMEN DEL ALUMNO (Dinámico) -->
             <div class="kardex-header-box mb-4 d-flex align-items-center justify-content-between flex-wrap shadow-sm">
               <div class="d-flex align-items-center mb-2 mb-sm-0">
-                <img src="anne.jpg" class="rounded-circle mr-3 shadow-sm" style="width: 65px; height: 65px; object-fit: cover; border: 2px solid #2563eb;" alt="Anne Jimenez">
+                <img id="avatarUsuario" src="anne.jpg" class="rounded-circle mr-3 shadow-sm" style="width: 65px; height: 65px; object-fit: cover; border: 2px solid #2563eb;" alt="Avatar Usuario">
                 <div>
-                  <h5 class="font-weight-bold mb-0 text-dark">Anne Jimenez Ramirez</h5>
-                  <small class="text-muted font-weight-bold">Matrícula: 1960802 • Estudiante de Diseño Gráfico</small>
+                  <h5 class="font-weight-bold mb-0 text-dark" id="nombreUsuario">Cargando...</h5>
+                  <small class="text-muted font-weight-bold" id="rolUsuario">Estudiante</small>
                 </div>
               </div>
-              <div class="text-md-right">
-                <span class="badge badge-primary px-3 py-2 font-weight-bold" style="font-size: 0.85rem;">Promedio General: 9.8</span>
+              <div class="d-flex align-items-center flex-wrap" style="gap: 12px;">
+                <div style="background: #2563eb; color: white; padding: 8px 14px; border-radius: 8px; font-weight: bold; font-size: 0.85rem;" id="badgeCursosCompletados">
+                  0 / 5 Cursos Completados
+                </div>
+                <div style="color: #475569; font-size: 0.88rem;" id="textoCalificacionAcademica">
+                  Calificación: <strong class="text-dark" id="valCalificacionGeneral">0.0</strong>
+                </div>
               </div>
             </div>
 
@@ -245,73 +263,11 @@
                       <th>Maestro</th>
                       <th>Progreso</th>
                       <th>Calificación</th>
-                      <th>Estado</th>
+                      <th>Estado / Certificado</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    <tr>
-                      <td>
-                        <strong>Curso 1: Animación 2D</strong><br>
-                        <small class="text-muted">Fundamentos y Storyboard</small>
-                      </td>
-                      <td>Mateo Morales Cantú</td>
-                      <td>
-                        <div class="progress" style="height: 8px; width: 120px;">
-                          <div class="progress-bar bg-success" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                        <small class="text-success font-weight-bold">100%</small>
-                      </td>
-                      <td><span class="font-weight-bold text-dark">10.0</span></td>
-                      <td><span class="badge badge-success px-2 py-1">Terminado</span></td>
-                    </tr>
-
-                    <tr>
-                      <td>
-                        <strong>Curso 2: Animación 3D</strong><br>
-                        <small class="text-muted">Modelado y Rigging</small>
-                      </td>
-                      <td>Mateo Morales Cantú</td>
-                      <td>
-                        <div class="progress" style="height: 8px; width: 120px;">
-                          <div class="progress-bar bg-primary" role="progressbar" style="width: 45%;" aria-valuenow="45" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                        <small class="text-primary font-weight-bold">45%</small>
-                      </td>
-                      <td><span class="font-weight-bold text-muted">En curso</span></td>
-                      <td><span class="badge badge-primary px-2 py-1">Cursando</span></td>
-                    </tr>
-
-                    <tr>
-                      <td>
-                        <strong>Ilustración Digital</strong><br>
-                        <small class="text-muted">Pinceles y Estilo Kawaii</small>
-                      </td>
-                      <td>Valeria Garza Treviño</td>
-                      <td>
-                        <div class="progress" style="height: 8px; width: 120px;">
-                          <div class="progress-bar bg-success" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                        <small class="text-success font-weight-bold">100%</small>
-                      </td>
-                      <td><span class="font-weight-bold text-dark">9.6</span></td>
-                      <td><span class="badge badge-success px-2 py-1">Terminado</span></td>
-                    </tr>
-
-                    <tr>
-                      <td>
-                        <strong>Fotografía Urbana</strong><br>
-                        <small class="text-muted">Composición y Luz Natural</small>
-                      </td>
-                      <td>Ximena Rangel Solís</td>
-                      <td>
-                        <div class="progress" style="height: 8px; width: 120px;">
-                          <div class="progress-bar bg-warning" role="progressbar" style="width: 10%;" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                        <small class="text-warning font-weight-bold">10%</small>
-                      </td>
-                      <td><span class="font-weight-bold text-muted">En curso</span></td>
-                      <td><span class="badge badge-warning px-2 py-1">Inscrito</span></td>
-                    </tr>
+                  <tbody id="tablaKardexBody">
+                    <!-- Los cursos se cargan dinámicamente desde la base de datos -->
                   </tbody>
                 </table>
               </div>
@@ -330,6 +286,56 @@
           </div>
         </main>
         
+    </div>
+
+    <!-- MODAL DE DIPLOMA -->
+    <div class="modal fade" id="modalDiploma" tabindex="-1" role="dialog" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content border-0 shadow-lg rounded">
+          <div class="modal-header bg-light py-3 px-4 border-bottom d-flex align-items-center justify-content-between">
+            <h5 class="modal-title font-weight-bold text-primary mb-0" style="font-size: 1.1rem;">
+              <i class="fa fa-award mr-2"></i>Certificado de Terminación
+            </h5>
+            <button type="button" class="close text-muted border-0 bg-transparent p-0 m-0" data-dismiss="modal" aria-label="Close" style="font-size: 1.4rem;">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body p-4 bg-white">
+            
+            <!-- MAQUETA DEL DIPLOMA -->
+            <div class="diploma-box" id="contenidoDiploma">
+              <h2 class="text-primary font-weight-bold mb-1" style="font-size: 1.8rem;">WhiteArt</h2>
+              <p class="text-uppercase text-muted mb-4" style="letter-spacing: 3px; font-size: 0.75rem;">Plataforma de Educación Creativa</p>
+              
+              <p class="text-dark mb-2" style="font-size: 0.9rem;">Otorgado a:</p>
+              <h3 class="font-weight-bold text-dark border-bottom pb-2 d-inline-block px-4 mb-3" id="lblNombreEstudiante" style="font-size: 1.4rem;">Estudiante</h3>
+              
+              <p class="text-dark mb-2" style="font-size: 0.9rem;">Por haber completado con éxito y de manera satisfactoria el curso:</p>
+              <h4 class="font-weight-bold text-primary mb-4" id="lblNombreCurso" style="font-size: 1.2rem;">Nombre del Curso</h4>
+              
+              <div class="row mt-4 align-items-center justify-content-between px-4">
+                <div class="col-sm-6 text-center text-sm-left mb-3 mb-sm-0">
+                  <small class="text-muted d-block">Fecha de Terminación:</small>
+                  <strong class="text-dark" id="lblFechaTerminacion" style="font-size: 0.85rem;">17 de noviembre de 2026</strong>
+                </div>
+                <div class="col-sm-6 text-center text-sm-right">
+                  <div style="border-top: 1.5px solid #333; display: inline-block; padding-top: 4px; min-width: 180px;">
+                    <strong class="text-dark d-block" id="lblCertifica" style="font-size: 0.85rem;">Mateo Morales Cantú</strong>
+                    <small class="text-muted" style="font-size: 0.75rem;">Certifica por WhiteArt</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <div class="modal-footer py-3 px-4 border-top bg-light justify-content-center">
+            <button type="button" class="btn btn-secondary rounded-pill px-4" data-dismiss="modal" style="font-size: 0.85rem;">Cerrar</button>
+            <button type="button" class="btn btn-primary rounded-pill px-4 font-weight-bold" onclick="descargarPDFDiploma()" style="font-size: 0.85rem;">
+              <i class="fa fa-download mr-1"></i> Descargar Diploma
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- MODAL CERRAR SESIÓN -->
@@ -383,6 +389,124 @@
       if (btnToggle) btnToggle.addEventListener('click', abrirMenu);
       if (btnClose) btnClose.addEventListener('click', cerrarMenu);
       if (overlay) overlay.addEventListener('click', cerrarMenu);
+
+      // Cargar los datos del usuario y el historial de cursos en el Kardex al iniciar
+      document.addEventListener('DOMContentLoaded', async () => {
+        try {
+          // 1. Cargar perfil del usuario
+          const resPerfil = await fetch('api/perfil');
+          const dataPerfil = await resPerfil.json();
+          if (dataPerfil.ok && dataPerfil.data && dataPerfil.data.usuario) {
+            const u = dataPerfil.data.usuario;
+            const nombreCompleto = `${u.nombre || ''} ${u.apellido || ''}`.trim() || 'Usuario';
+            
+            document.getElementById('nombreUsuario').innerText = nombreCompleto;
+            document.getElementById('rolUsuario').innerText = `${u.rol ? u.rol.charAt(0).toUpperCase() + u.rol.slice(1) : 'Estudiante'} • WhiteArt`;
+            
+            const lblEstudiante = document.getElementById('lblNombreEstudiante');
+            if (lblEstudiante) lblEstudiante.innerText = nombreCompleto;
+
+            if (u.foto_perfil) {
+              document.getElementById('avatarUsuario').src = u.foto_perfil;
+            }
+          }
+
+          // 2. Cargar historial de cursos y progreso desde la base de datos
+          const resKardex = await fetch('api/cursos/kardex');
+          const dataKardex = await resKardex.json();
+          
+          if (dataKardex.ok && dataKardex.data && dataKardex.data.kardex) {
+            const tbody = document.getElementById('tablaKardexBody');
+            const cursos = dataKardex.data.kardex;
+
+            let completados = 0;
+            let sumaCalificaciones = 0;
+
+            if (cursos.length > 0) {
+              tbody.innerHTML = cursos.map(item => {
+                const prog = parseInt(item.progreso) || 0;
+                
+                if (prog >= 100 || item.estado === 'Terminado') {
+                  completados++;
+                }
+
+                // Cálculo dinámico de calificación por curso basado en el progreso
+                let califCurso = (prog >= 100 || item.estado === 'Terminado') ? 10 : (prog > 0 ? (prog / 10) : 0);
+                sumaCalificaciones += califCurso;
+
+                let colorBarra = 'bg-primary';
+                let badgeEstado = 'badge-primary';
+                
+                if (prog >= 100 || item.estado === 'Terminado') {
+                  colorBarra = 'bg-success';
+                  badgeEstado = 'badge-success';
+                } else if (prog > 0) {
+                  colorBarra = 'bg-warning';
+                  badgeEstado = 'badge-warning';
+                }
+
+                return `
+                  <tr>
+                    <td>
+                      <strong>${item.nombre_curso}</strong><br>
+                      <small class="text-muted">${item.descripcion || ''}</small>
+                    </td>
+                    <td>${item.nombre_maestro}</td>
+                    <td>
+                      <div class="progress" style="height: 8px; width: 120px;">
+                        <div class="progress-bar ${colorBarra}" role="progressbar" style="width: ${prog}%;" aria-valuenow="${prog}" aria-valuemin="0" aria-valuemax="100"></div>
+                      </div>
+                      <small class="${colorBarra.replace('bg-', 'text-')} font-weight-bold">${prog}%</small>
+                    </td>
+                    <td><span class="font-weight-bold ${prog > 0 ? 'text-dark' : 'text-muted'}">${prog >= 100 ? '10.0' : (prog > 0 ? (prog / 10).toFixed(1) : '-')}</span></td>
+                    <td>
+                      <span class="badge ${badgeEstado} px-2 py-1 mb-1 d-block">${prog >= 100 ? 'Terminado' : item.estado}</span>
+                      ${(prog >= 100 || item.estado === 'Terminado') ? `
+                        <button class="btn btn-outline-primary btn-sm rounded-pill font-weight-bold px-3 py-1" style="font-size: 0.75rem;" onclick="abrirDiploma('${item.nombre_curso}', '${item.nombre_maestro}', '17 de noviembre de 2026')">
+                          <i class="fa fa-certificate mr-1"></i> Ver Diploma
+                        </button>` : ''}
+                    </td>
+                  </tr>
+                `;
+              }).join('');
+            }
+
+            // Actualizar la tarjeta superior dinámicamente
+            let promedioGeneral = (sumaCalificaciones / (cursos.length || 1)).toFixed(1);
+            const badgeComp = document.getElementById('badgeCursosCompletados');
+            const valCalif = document.getElementById('valCalificacionGeneral');
+            if (badgeComp) badgeComp.innerText = `${completados} / ${cursos.length} Cursos Completados`;
+            if (valCalif) valCalif.innerText = promedioGeneral;
+          }
+        } catch (e) {
+          console.error("Error al cargar la información del Kardex", e);
+        }
+      });
+
+      // Función para rellenar dinámicamente y abrir el modal del diploma
+      function abrirDiploma(nombreCurso, maestro, fecha) {
+        document.getElementById('lblNombreCurso').innerText = nombreCurso;
+        document.getElementById('lblCertifica').innerText = maestro;
+        document.getElementById('lblFechaTerminacion').innerText = fecha;
+        $('#modalDiploma').modal('show');
+      }
+
+      // Genera y descarga automáticamente el PDF usando html2pdf.js y muestra la notificación
+      function descargarPDFDiploma() {
+        const elemento = document.getElementById('contenidoDiploma');
+        const nombreCursoTexto = document.getElementById('lblNombreCurso').innerText.replace(/[^a-zA-Z0-9]/g, '_');
+        
+        const opciones = {
+          margin:        10,
+          filename:      `Diploma_${nombreCursoTexto}.pdf`,
+          image:         { type: 'jpeg', quality: 0.98 },
+          html2canvas:   { scale: 2, useCORS: true },
+          jsPDF:         { unit: 'mm', format: 'a4', orientation: 'landscape' }
+        };
+
+        html2pdf().from(elemento).set(opciones).save();
+        mostrarToast('¡Diploma descargado correctamente en PDF!', 'success');
+      }
 
       let toastTimer;
       function mostrarToast(mensaje, tipo = 'info') {
