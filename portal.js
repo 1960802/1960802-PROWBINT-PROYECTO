@@ -1703,75 +1703,121 @@
     }).join('');
   }
 
-  // ---------- Reproducir curso / leccion ----------
+  // ---------- Reproducir curso / leccion (respeta el diseno original) ----------
+  var REPRODUCTORES = {
+    'reproducircurso.html': [2, 0],
+    'reproducircurso3d.html': [2, 1],
+    'reproducircursoilustracion1.html': [3, 0],
+    'reproducircursoilustracion2.html': [3, 1],
+    'reproducircursofoto1.html': [4, 0],
+    'reproducircursofoto2.html': [4, 1],
+    'reproducircursopoesia1.html': [5, 0],
+    'reproducircursopoesia2.html': [5, 1],
+    'reproducircursopintura1.html': [6, 0],
+    'reproducircursopintura2.html': [6, 1]
+  };
+
   async function initReproducir() {
-    var id = Number(queryParam('id')) || inferCursoFromPage(S.page);
-    S.cursoId = id;
-    var res = await Promise.all([Api.cursoDetalle(id), Api.kardex().catch(function () { return { data: { kardex: [] } }; })]);
-    var c = res[0].data.curso;
-    var kardex = res[1].data.kardex || [];
-    S.curso = c;
+    var clave = String(S.page).toLowerCase();
+    var cfg = REPRODUCTORES[clave] || [null, 0];
+    var instId = cfg[0];
+    var indice = cfg[1];
+    var curso = null;
 
-    var niveles = c.niveles || [];
-    var nivelNum = Number(queryParam('nivel')) || inferNivelFromPage(S.page);
-    var nivel = niveles.filter(function (n) { return Number(n.numero_nivel) === nivelNum; })[0] || niveles[0] || null;
-    S.nivelActual = nivel ? nivel.numero_nivel : 1;
+    if (clave === 'reproducircursoinstructor.html') {
+      var dash = await Api.instructorDashboard();
+      curso = ((dash.data && dash.data.cursos) || [])[0] || null;
+    } else if (instId) {
+      var lista = await Api.cursos({ instructor_id: instId, limite: 10 });
+      curso = ((lista.data && lista.data.cursos) || [])[0] || null;
+    }
+    if (!curso) return;
 
-    var fila = kardex.filter(function (k) { return Number(k.id_curso) === Number(id); })[0];
-    var progreso = fila ? Number(fila.progreso || 0) : 0;
+    var res = await Promise.all([Api.cursoDetalle(curso.id), Api.niveles(curso.id), Api.comentarios(curso.id), Api.perfil()]);
+    curso = (res[0].data && res[0].data.curso) || curso;
+    var niveles = (res[1].data && res[1].data.niveles) || [];
+    var comentarios = (res[2].data && res[2].data.comentarios) || [];
+    var promedio = (res[2].data && res[2].data.promedio) || 0;
+    var u = (res[3].data && res[3].data.usuario) || {};
+    var nivel = niveles[indice] || niveles[0];
+    if (!nivel) return;
 
-    var indice = niveles.indexOf(nivel);
-    var prev = indice > 0 ? niveles[indice - 1] : null;
-    var next = indice !== -1 && indice < niveles.length - 1 ? niveles[indice + 1] : null;
+    // Cabecera del maestro.
+    var cab = document.querySelector('.course-header-card');
+    if (cab) {
+      var av = cab.querySelector('.teacher-mini-avatar');
+      if (av) av.src = avatar(curso.foto_maestro || u.foto_perfil);
+      var h6 = cab.querySelector('h6');
+      if (h6) h6.textContent = curso.nombre_maestro || '';
+      var sub = cab.querySelector('small');
+      if (sub) sub.textContent = curso.titulo || '';
+      var est = cab.querySelector('.badge-warning');
+      if (est) est.innerHTML = '<img src="calificacion.png" class="custom-icon-img mr-1" alt="Estrella"> ' + (Number(promedio) ? Number(promedio).toFixed(1) : '0.0');
+      var com = cab.querySelector('.badge-light');
+      if (com) com.innerHTML = '<img src="comentario.png" class="custom-icon-img mr-1" alt="Comentarios"> ' + comentarios.length;
+    }
 
-    var media = '';
-    if (nivel) {
-      if (nivel.video_url) {
-        media = '<div class="embed-responsive embed-responsive-16by9 mb-3"><iframe class="embed-responsive-item" src="' + esc(nivel.video_url) + '" allowfullscreen></iframe></div>';
-      } else if (nivel.link_externo) {
-        media = '<a class="btn btn-outline-primary mb-3" target="_blank" rel="noopener" href="' + esc(nivel.link_externo) + '"><i class="fas fa-external-link-alt mr-1"></i>Abrir material externo</a>';
+    // Leccion actual.
+    var tarjeta = document.querySelector('.lesson-content-card');
+    if (tarjeta) {
+      var badge = tarjeta.querySelector('.badge-primary');
+      if (badge) badge.textContent = 'NIVEL ' + nivel.numero_nivel + ' DE ' + niveles.length;
+      var h4 = tarjeta.querySelector('h4');
+      if (h4) h4.textContent = nivel.titulo || '';
+      var banner = tarjeta.querySelector('img.img-fluid');
+      if (banner) banner.src = nivel.imagen || curso.imagen || 'curso.png';
+      var desc = tarjeta.querySelector('.text-muted.small');
+      if (desc) {
+        desc.innerHTML = String(nivel.contenido_texto || 'Contenido del nivel disponible en la leccion.')
+          .split(/\r?\n/).filter(function (l) { return l.trim() !== ''; })
+          .map(function (l) { return '<p class="mb-2">' + esc(l) + '</p>'; }).join('');
+      }
+      var video = tarjeta.querySelector('.local-video-container');
+      if (video) {
+        video.innerHTML = nivel.video_url
+          ? '<iframe src="' + esc(nivel.video_url) + '" style="width:100%;min-height:320px;border:0;border-radius:12px;" allowfullscreen></iframe>'
+          : '<img src="' + esc(nivel.imagen || curso.imagen || 'curso.png') + '" alt="Leccion" onerror="this.src=\'WhiteArt.png\'">';
       }
     }
 
-    var body = nivel
-      ? '<div class="wa-card wa-card-pad mb-3">' +
-          '<div class="d-flex justify-content-between align-items-center flex-wrap mb-2">' +
-            '<div><span class="badge badge-primary">Nivel ' + esc(nivel.numero_nivel) + '</span>' +
-            '<h4 class="font-weight-bold mt-2 mb-0">' + esc(nivel.titulo) + '</h4>' +
-            '<p class="text-muted mb-0">' + esc(c.titulo) + ' · ' + esc(c.nombre_maestro) + '</p></div>' +
-            '<div class="text-right"><div class="wa-progress mt-2" style="min-width:140px"><span style="width:' + progreso + '%"></span></div><small class="text-muted">' + progreso + '% completado</small></div>' +
-          '</div>' +
-          media +
-          '<p>' + esc(val(nivel.contenido_texto, 'Este nivel no tiene contenido de texto; usa el video o el material externo.')) + '</p>' +
-          (nivel.archivo_pdf ? '<a href="' + esc(nivel.archivo_pdf) + '" target="_blank" class="btn btn-outline-danger btn-sm mb-2" rel="noopener"><i class="fas fa-file-pdf mr-1"></i>Material PDF</a>' : '') +
-          '<div class="d-flex flex-wrap mt-2">' +
-            (prev ? '<a href="' + reproHref(id, prev.numero_nivel) + '" class="btn btn-light border mr-2 mb-2"><i class="fas fa-arrow-left mr-1"></i>Nivel anterior</a>' : '') +
-            '<button class="btn btn-success mr-2 mb-2" onclick="WA.completarNivel(' + id + ',' + nivel.id + ')"><i class="fas fa-check mr-1"></i>Marcar nivel como completado</button>' +
-            (next ? '<a href="' + reproHref(id, next.numero_nivel) + '" class="btn btn-primary mb-2">Siguiente nivel<i class="fas fa-arrow-right ml-1"></i></a>' : '') +
-          '</div>' +
-          (fila && fila.codigo_certificado ? '<div class="alert alert-success mt-3 mb-0"><i class="fas fa-award mr-1"></i>Curso completado. Codigo de certificado: <strong>' + esc(fila.codigo_certificado) + '</strong> <button class="btn btn-sm btn-success ml-2" onclick="WA.diploma(' + id + ')">Ver diploma</button></div>' : '') +
-        '</div>'
-      : '<div class="wa-card wa-card-pad wa-empty">Este curso aun no tiene niveles publicados.</div>';
+    // Volver a la pagina de detalle del maestro.
+    var volver = document.querySelector('main a[href="detalleCurso.html"]');
+    if (volver) volver.setAttribute('href', paginaDetalleCurso(curso));
 
-    shell('Reproductor del curso', 'Contenido por niveles, avance y certificado automatico.', body,
-      '<a href="' + detalleHref(id) + '" class="btn btn-light border wa-pill">Volver a la informacion</a>');
-  }
+    // Boton inferior: marca el nivel como completado y actualiza el kardex.
+    var accion = Array.prototype.filter.call(document.querySelectorAll('main a[href="kardex.html"], main button'), function (el) {
+      return el.tagName === 'BUTTON' ? /completado/i.test(el.textContent) : true;
+    }).pop();
+    if (accion) {
+      var boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = accion.className;
+      boton.style.cssText = accion.getAttribute('style') || '';
+      boton.innerHTML = '<i class="fa fa-check-circle mr-1"></i> Marcar nivel como completado';
+      boton.addEventListener('click', async function () {
+        try {
+          boton.disabled = true;
+          var r = await Api.completarNivel(curso.id, nivel.id);
+          var d = r.data || {};
+          mostrarToast(d.certificado
+            ? 'Curso completado. Diploma generado y kardex actualizado.'
+            : 'Nivel completado (' + d.progreso + '%). Tu kardex ya se actualizo.', 'success');
+          boton.innerHTML = '<i class="fa fa-graduation-cap mr-1"></i> Ver mi avance en el Kardex';
+          boton.disabled = false;
+          boton.onclick = function () { window.location.href = 'kardex.html'; };
+        } catch (e) { boton.disabled = false; apiError(e); }
+      });
+      accion.parentNode.replaceChild(boton, accion);
+    }
 
-  function inferCursoFromPage(page) {
-    page = page.toLowerCase();
-    if (page.indexOf('ilustracion') !== -1) return 1;
-    if (page.indexOf('foto') !== -1) return 3;
-    if (page.indexOf('poesia') !== -1) return 4;
-    if (page.indexOf('pintura') !== -1) return 5;
-    return 2;
+    window.toggleFavoritoMaestro = function (btn) {
+      Api.like(curso.id).then(function (r) {
+        if (btn) btn.classList.toggle('active-fav', !!r.data.favorito);
+        mostrarToast(r.mensaje || 'Favoritos actualizado.');
+      }).catch(apiError);
+    };
   }
-
-  function inferNivelFromPage(page) {
-    var m = page.match(/(\d)\.html$/);
-    if (page.indexOf('ilustracion2') !== -1 || page.indexOf('foto2') !== -1 || page.indexOf('poesia2') !== -1 || page.indexOf('pintura2') !== -1 || page.indexOf('3d') !== -1) return 2;
-    if (m) return Number(m[1]);
-    return 1;
-  }
+  initReproducir.preservaDiseno = true;
 
   // ==================================================================
   // Acciones globales expuestas al HTML generado
