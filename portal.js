@@ -412,11 +412,24 @@
   initDashboard.preservaDiseno = true;
 
   // ---------- Utilidades para llenar los disenos originales ----------
+  var CATEGORIAS_VISIBLES = { 'Animacion': 'Animación', 'Fotografia': 'Fotografía', 'Poesia': 'Poesía' };
+  var BADGES_CATEGORIA = ['badge-primary', 'badge-info', 'badge-secondary', 'badge-dark', 'badge-success', 'badge-warning'];
+
+  function categoriaVisible(nombre) {
+    return CATEGORIAS_VISIBLES[nombre] || nombre || 'General';
+  }
   function pintarCatalogo(cursos, opciones) {
     var op = opciones || {};
     var cont = document.getElementById(op.contenedorId || 'contenedorCursos');
     if (!cont) return;
     var vacio = document.getElementById(op.vacioId || 'sinCursosCategoria');
+
+    // Reutiliza las imagenes de las tarjetas originales como respaldo.
+    op._imagenes = {};
+    Array.prototype.forEach.call(cont.querySelectorAll('.course-item'), function (el) {
+      var img = el.querySelector('img');
+      if (img && el.getAttribute('data-categoria')) op._imagenes[el.getAttribute('data-categoria')] = img.getAttribute('src');
+    });
 
     Array.prototype.slice.call(cont.querySelectorAll('.course-item')).forEach(function (el) { el.remove(); });
 
@@ -453,7 +466,8 @@
   function tarjetaCursoHorizontal(c, i, op) {
     var avg = Number(c.calificacion_promedio) || 0;
     var badge = BADGES_CATEGORIA[i % BADGES_CATEGORIA.length];
-    var imagen = op.imagen ? op.imagen(c) : (c.imagen || 'curso.png');
+    var cat = categoriaVisible(c.categoria);
+    var imagen = op.imagen ? op.imagen(c) : (c.imagen || (op._imagenes && op._imagenes[cat]) || 'curso.png');
     var titulo = op.titulo ? op.titulo(c) : (c.nombre_maestro || 'Instructor');
     var subtitulo = op.subtitulo ? op.subtitulo(c) : (c.titulo || '');
     var enlace = op.enlace ? op.enlace(c) : ('detalleCurso.html?id=' + c.id);
@@ -483,47 +497,11 @@
   }
 
   // ---------- Dashboard del instructor (respeta el diseno original) ----------
-  var CATEGORIAS_VISIBLES = { 'Animacion': 'Animación', 'Fotografia': 'Fotografía', 'Poesia': 'Poesía' };
-  var BADGES_CATEGORIA = ['badge-primary', 'badge-info', 'badge-secondary', 'badge-dark', 'badge-success', 'badge-warning'];
-
-  function categoriaVisible(nombre) {
-    return CATEGORIAS_VISIBLES[nombre] || nombre || 'General';
-  }
-
-  function tarjetaCursoInstructor(c, indice) {
-    var avg = Number(c.calificacion_promedio) || 0;
-    var badge = BADGES_CATEGORIA[indice % BADGES_CATEGORIA.length];
-    var foto = S.user && S.user.foto_perfil ? avatar(S.user.foto_perfil) : 'WhiteArt.png';
-    var nombreMaestro = S.user ? (S.user.nombre + ' ' + (S.user.apellido || '')).trim() : 'Instructor';
-
-    return '<div class="d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">' +
-      '<div class="d-flex align-items-center mb-2 mb-sm-0">' +
-        '<img src="' + esc(foto) + '" class="course-teacher-img mr-3" alt="' + esc(nombreMaestro) + '">' +
-        '<div>' +
-          '<span class="badge ' + badge + ' px-2 py-1 mb-1 font-weight-bold" style="font-size: 0.65rem;">' + esc(String(categoriaVisible(c.categoria)).toUpperCase()) + '</span>' +
-          '<h5 class="mb-0 font-weight-bold" style="color: #2563eb; font-size: 1rem;">' + esc(c.titulo) + '</h5>' +
-          '<small class="text-muted font-weight-bold">' + esc(String(c.descripcion || c.costo_total_fmt || '').slice(0, 90)) + '</small>' +
-        '</div>' +
-      '</div>' +
-      '<div class="d-flex align-items-center justify-content-between w-100 w-sm-auto mt-2 mt-sm-0">' +
-        '<div class="badge badge-warning px-2 py-1 mr-3 text-dark font-weight-bold" style="font-size: 0.8rem;">' +
-          '<i class="fa fa-star text-warning mr-1"></i> ' + (avg ? avg.toFixed(1) : 'Nuevo') +
-        '</div>' +
-        '<div class="d-flex align-items-center">' +
-          '<a href="detalleCursoInstructor.html?id=' + c.id + '" class="btn btn-sm btn-primary rounded-pill px-4 mr-2" style="min-height: auto; font-size: 0.8rem;">Info</a>' +
-          '<button class="btn-favorito-img" onclick="toggleFavorito(this)" title="Marcar como favorito">' +
-            '<img src="favorito.png" alt="Favorito">' +
-          '</button>' +
-        '</div>' +
-      '</div>' +
-    '</div>';
-  }
-
   async function initDashboardInstructor() {
-    var r = await Api.instructorDashboard();
-    var d = r.data;
-    var cursos = d.cursos || [];
-    var resumen = d.resumen || {};
+    var res = await Promise.all([Api.cursos({ limite: 100 }), Api.instructorDashboard(), Api.favoritos()]);
+    var cursos = ((res[0].data && res[0].data.cursos) || []).slice().sort(function (a, b) { return a.id - b.id; });
+    var resumen = (res[1].data && res[1].data.resumen) || {};
+    var favs = ((res[2].data && res[2].data.cursos) || []).map(function (c) { return Number(c.id); });
     S.cursos = cursos;
 
     // Panel derecho: datos del instructor que inicio sesion.
@@ -536,85 +514,17 @@
       if (nombrePanel) nombrePanel.textContent = (S.user.nombre + ' ' + (S.user.apellido || '')).trim();
 
       var numeros = panel.querySelectorAll('strong');
-      if (numeros[0]) numeros[0].textContent = val(resumen.total_cursos, cursos.length);
+      if (numeros[0]) numeros[0].textContent = val(resumen.total_cursos, 0);
       if (numeros[1]) numeros[1].textContent = val(resumen.total_alumnos, 0);
     }
 
-    // Tarjetas: se conservan las clases y el acomodo originales.
-    var cont = document.getElementById('contenedorCursos');
-    if (!cont) return;
-    var vacio = document.getElementById('sinCursosCategoria');
-
-    Array.prototype.slice.call(cont.querySelectorAll('.course-item')).forEach(function (el) { el.remove(); });
-
-    cursos.forEach(function (c, i) {
-      var card = document.createElement('div');
-      card.className = 'card border-0 shadow-sm p-3 mb-3 course-card-horizontal course-item';
-      card.setAttribute('data-categoria', categoriaVisible(c.categoria));
-      card.innerHTML = tarjetaCursoInstructor(c, i);
-      cont.insertBefore(card, vacio);
+    // Catalogo de cursos activos con el mismo acomodo del diseno original.
+    pintarCatalogo(cursos, {
+      favoritos: favs,
+      enlace: function (c) { return 'detalleCursoInstructor.html?id=' + c.id; }
     });
-
-    // Completar la barra de temas si hay categorias nuevas (creadas por el admin).
-    var barra = document.querySelector('.categories-bar');
-    if (barra) {
-      var existentes = Array.prototype.map.call(
-        barra.querySelectorAll('button.btn-categoria'),
-        function (b) { return b.textContent.trim(); }
-      );
-      var vistos = [];
-      cursos.forEach(function (c) {
-        var nombre = categoriaVisible(c.categoria);
-        if (existentes.indexOf(nombre) !== -1 || vistos.indexOf(nombre) !== -1) return;
-        vistos.push(nombre);
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'btn btn-categoria btn-light border mr-2';
-        b.textContent = nombre;
-        b.setAttribute('onclick', "filtrarCategoria('" + nombre.replace(/'/g, "\\'") + "', this)");
-        barra.appendChild(b);
-      });
-    }
-
-    if (!cursos.length && vacio) vacio.classList.remove('d-none');
   }
   initDashboardInstructor.preservaDiseno = true;
-
-  function renderCourseGrid(cursos) {
-    var grid = q('#waGrid');
-    var count = q('#waCount');
-    if (count) count.textContent = cursos.length + ' curso(s)';
-    if (!grid) return;
-    if (!cursos.length) {
-      grid.innerHTML = '<div class="col-12"><div class="wa-card wa-card-pad wa-empty">No se encontraron cursos con esos filtros.</div></div>';
-      return;
-    }
-    grid.innerHTML = cursos.map(function (c) {
-      var avg = Number(c.calificacion_promedio) || 0;
-      return '<div class="col-12 col-sm-6 col-lg-4 mb-4">' +
-        '<div class="wa-card wa-course">' +
-          '<img src="' + esc(courseImage(c)) + '" alt="' + esc(c.titulo) + '" onerror="this.src=\'WhiteArt.png\'">' +
-          '<div class="wa-course-body">' +
-            '<div class="d-flex justify-content-between align-items-start mb-1">' +
-              '<span class="badge badge-light border">' + esc(val(c.categoria, 'General')) + '</span>' +
-              '<span class="wa-star" title="' + avg + ' de 5">' + stars(avg) + '</span>' +
-            '</div>' +
-            '<h6>' + esc(c.titulo) + '</h6>' +
-            '<p class="small text-muted mb-2" style="flex:1">' + esc(String(c.descripcion || '').slice(0, 92)) + (String(c.descripcion || '').length > 92 ? '...' : '') + '</p>' +
-            '<div class="small text-muted mb-2"><i class="fas fa-user-tie mr-1"></i>' + esc(c.nombre_maestro) + '</div>' +
-            '<div class="d-flex justify-content-between align-items-center mb-2">' +
-              '<span class="wa-price">' + esc(c.costo_total_fmt || money(c.costo_total)) + '</span>' +
-              '<span class="small text-muted"><i class="fas fa-heart text-danger mr-1"></i>' + val(c.total_likes, 0) + '</span>' +
-            '</div>' +
-            '<div class="d-flex">' +
-              '<a href="' + detalleHref(c.id) + '" class="btn btn-sm btn-primary flex-fill mr-1"><i class="fas fa-eye mr-1"></i>Ver curso</a>' +
-              '<button class="btn btn-sm btn-outline-danger" title="Me gusta" onclick="WA.toggleLike(' + c.id + ',this)"><i class="far fa-heart"></i></button>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-  }
 
   // ---------- Busqueda avanzada ----------
   async function initBusqueda() {
