@@ -407,7 +407,7 @@
     var ter = document.getElementById('totalTerminados');
     if (ter) ter.textContent = kardex.filter(function (k) { return Number(k.progreso) >= 100; }).length;
 
-    pintarCatalogo(cursos, { favoritos: favs });
+    pintarCatalogo(cursos, { favoritos: favs, enlace: paginaDetalleCurso });
   }
   initDashboard.preservaDiseno = true;
 
@@ -593,90 +593,114 @@
     );
   }
 
-  // ---------- Detalle del curso ----------
-  async function initDetalle() {
-    var id = Number(queryParam('id')) || DEFAULT_CURSO[S.page.toLowerCase()] || 2;
-    S.cursoId = id;
-    var res = await Promise.all([Api.cursoDetalle(id), Api.comentarios(id)]);
-    var c = res[0].data.curso;
-    var comentarios = res[1].data.comentarios || [];
-    S.curso = c;
+  // ---------- Detalle del curso (respeta el diseno original) ----------
+  var PAGINAS_DETALLE = {
+    2: 'detalleCurso.html',
+    3: 'detalleCursoValeria.html',
+    4: 'detalleCursoXimena.html',
+    5: 'detalleCursoDamian.html',
+    6: 'detalleCursoSofia.html'
+  };
 
-    var niveles = c.niveles || [];
-    var avg = Number(c.calificacion_promedio) || 0;
-    var esDueno = S.user && (S.user.rol === 'administrador' || Number(S.user.id) === Number(c.id_instructor));
-
-    var nivelesHtml = niveles.length ? niveles.map(function (n) {
-      return '<div class="wa-level d-flex justify-content-between align-items-center flex-wrap">' +
-        '<div><h6>Nivel ' + esc(n.numero_nivel) + ': ' + esc(n.titulo) + '</h6>' +
-        '<small class="text-muted">' + esc(String(n.contenido_texto || '').slice(0, 110)) + '</small></div>' +
-        '<a class="btn btn-sm btn-outline-primary wa-pill mt-2 mt-sm-0" href="' + reproHref(c.id, n.numero_nivel) + '"><i class="fas fa-play mr-1"></i>Entrar</a>' +
-      '</div>';
-    }).join('') : '<p class="text-muted mb-0">Este curso aun no tiene niveles publicados.</p>';
-
-    var comentariosHtml = comentarios.length ? comentarios.map(function (cm) {
-      var eliminado = Number(cm.eliminado) === 1;
-      return '<div class="border-bottom py-2">' +
-        '<div class="d-flex justify-content-between">' +
-          '<strong>' + esc(cm.autor) + '</strong>' +
-          '<span class="wa-star">' + stars(cm.calificacion) + '</span>' +
-        '</div>' +
-        '<div class="small text-muted mb-1">' + esc(cm.fecha_creacion_fmt || fecha(cm.fecha_creacion)) + ' · ' + esc(cm.rol_autor || '') + (eliminado ? ' · ' + badge('Moderado', 'warn') : '') + '</div>' +
-        '<p class="mb-1' + (eliminado ? ' font-italic text-muted' : '') + '">' + esc(cm.comentario) + '</p>' +
-        (!eliminado ? '<button class="btn btn-link btn-sm text-danger p-0" onclick="WA.reportar(' + cm.id + ')"><i class="fas fa-flag mr-1"></i>Reportar</button>' : '') +
-      '</div>';
-    }).join('') : '<p class="text-muted mb-0">Todavia no hay opiniones. Se el primero en calificar.</p>';
-
-    var body =
-      '<div class="wa-card mb-4" style="overflow:hidden">' +
-        '<div class="row no-gutters">' +
-          '<div class="col-12 col-md-5"><img src="' + esc(courseImage(c)) + '" style="width:100%;height:100%;min-height:240px;object-fit:cover" onerror="this.src=\'WhiteArt.png\'"></div>' +
-          '<div class="col-12 col-md-7 p-4">' +
-            '<div class="d-flex justify-content-between align-items-start">' +
-              '<span class="badge badge-primary">' + esc(val(c.categoria, 'General')) + '</span>' +
-              '<span class="wa-star" title="' + avg + ' de 5">' + stars(avg) + ' <small class="text-muted">(' + val(c.total_comentarios, 0) + ')</small></span>' +
-            '</div>' +
-            '<h3 class="font-weight-bold mt-2 mb-1">' + esc(c.titulo) + '</h3>' +
-            '<p class="text-muted mb-2"><i class="fas fa-user-tie mr-1"></i>' + esc(c.nombre_maestro) + ' · <i class="fas fa-users ml-2 mr-1"></i>' + val(c.total_alumnos, 0) + ' alumnos · <i class="fas fa-heart ml-2 mr-1 text-danger"></i>' + val(c.total_likes, 0) + '</p>' +
-            '<p class="mb-3">' + esc(c.descripcion) + '</p>' +
-            '<div class="d-flex align-items-center flex-wrap mb-3"><span class="wa-price h4 mb-0 mr-3">' + esc(c.costo_total_fmt || money(c.costo_total)) + '</span>' +
-              (c.inscrito ? badge('Ya inscrito', 'ok') : '') + '</div>' +
-            '<div class="d-flex flex-wrap">' +
-              '<a href="pago.html?id_curso=' + c.id + '" class="btn btn-success mr-2 mb-2"><i class="fas fa-shopping-cart mr-1"></i>Comprar curso</a>' +
-              '<button class="btn btn-outline-danger mr-2 mb-2" onclick="WA.toggleLike(' + c.id + ',this)"><i class="' + (c.es_favorito ? 'fas' : 'far') + ' fa-heart mr-1"></i>' + (c.es_favorito ? 'En favoritos' : 'Me gusta') + '</button>' +
-              '<a href="' + reproHref(c.id, 1) + '" class="btn btn-primary mb-2"><i class="fas fa-play mr-1"></i>Ver contenido</a>' +
-              (esDueno ? '<a href="editarCurso.html?id=' + c.id + '" class="btn btn-outline-primary ml-2 mb-2"><i class="fas fa-edit mr-1"></i>Editar curso</a>' : '') +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="row">' +
-        '<div class="col-12 col-lg-7 mb-4"><div class="wa-card wa-card-pad"><h5 class="font-weight-bold mb-3"><i class="fas fa-layer-group text-primary mr-2"></i>Contenido del curso</h5>' + nivelesHtml + '</div></div>' +
-        '<div class="col-12 col-lg-5 mb-4"><div class="wa-card wa-card-pad">' +
-          '<h5 class="font-weight-bold mb-3"><i class="fas fa-star text-warning mr-2"></i>Opiniones y calificaciones</h5>' +
-          '<div id="waComentarios">' + comentariosHtml + '</div>' +
-          '<hr><h6 class="font-weight-bold">Deja tu comentario</h6>' +
-          '<form id="waFormComentario">' +
-            '<div class="form-group mb-2"><label class="small font-weight-bold">Calificacion</label>' +
-              '<select name="calificacion" class="form-control" required><option value="5">5 estrellas</option><option value="4">4 estrellas</option><option value="3">3 estrellas</option><option value="2">2 estrellas</option><option value="1">1 estrella</option></select></div>' +
-            '<div class="form-group mb-2"><textarea name="comentario" class="form-control" rows="3" placeholder="Comparte tu opinion..." required></textarea></div>' +
-            '<button class="btn btn-primary btn-block" type="submit"><i class="fas fa-paper-plane mr-1"></i>Publicar comentario</button>' +
-          '</form>' +
-        '</div></div>' +
-      '</div>';
-
-    shell(esc(c.titulo), 'Informacion completa, contenido y opiniones del curso.', body);
-
-    q('#waFormComentario').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var f = new FormData(e.target);
-      Api.crearComentario(c.id, Number(f.get('calificacion')), String(f.get('comentario'))).then(function () {
-        mostrarToast('Comentario publicado correctamente.');
-        e.target.reset();
-        initDetalle();
-      }).catch(apiError);
-    });
+  function paginaDetalleCurso(c) {
+    var pagina = PAGINAS_DETALLE[Number(c.id_instructor)] || 'detalleCurso.html';
+    return pagina + '?id=' + c.id;
   }
+
+  async function initDetalle() {
+    var id = Number(queryParam('id')) || 0;
+    var curso = null;
+
+    if (id) {
+      var det = await Api.cursoDetalle(id);
+      curso = det.data && det.data.curso;
+    } else {
+      // Sin id: se usa el curso del maestro propio de esta pagina.
+      var paginas = Object.keys(PAGINAS_DETALLE);
+      var propio = null;
+      for (var i = 0; i < paginas.length; i++) {
+        if (PAGINAS_DETALLE[paginas[i]].toLowerCase() === String(S.page).toLowerCase()) { propio = Number(paginas[i]); break; }
+      }
+      var lista = await Api.cursos({ instructor_id: propio || '', limite: 50 });
+      curso = ((lista.data && lista.data.cursos) || [])[0];
+      if (!curso) return;
+      var det2 = await Api.cursoDetalle(curso.id);
+      curso = (det2.data && det2.data.curso) || curso;
+    }
+    if (!curso) return;
+
+    var res = await Promise.all([Api.niveles(curso.id), Api.comentarios(curso.id), Api.perfil()]);
+    var niveles = (res[0].data && res[0].data.niveles) || [];
+    var comentarios = (res[1].data && res[1].data.comentarios) || [];
+    var promedio = (res[1].data && res[1].data.promedio) || 0;
+    var u = (res[2].data && res[2].data.usuario) || {};
+
+    var avatarEl = document.querySelector('.teacher-big-avatar');
+    if (avatarEl) avatarEl.src = avatar(curso.foto_maestro || u.foto_perfil);
+
+    var pildora = document.querySelector('.teacher-profile-card .rounded-pill');
+    if (pildora) {
+      var h5 = pildora.querySelector('h5');
+      var small = pildora.querySelector('small');
+      if (h5) h5.textContent = curso.nombre_maestro || '';
+      if (small) small.textContent = curso.titulo || '';
+    }
+
+    setText('promedioEstrellas', Number(promedio) ? Number(promedio).toFixed(1) : '0.0');
+    setText('totalComentarios', comentarios.length);
+
+    var badgeNiveles = document.querySelector('.teacher-profile-card .badge-primary');
+    if (badgeNiveles) {
+      badgeNiveles.innerHTML = '<img src="curso.png" class="custom-icon-img mr-1" style="filter: brightness(0) invert(1);" alt="Niveles"> ' +
+        niveles.length + ' NIVELES DE CURSO';
+    }
+
+    var seccionPerfil = Array.prototype.filter.call(document.querySelectorAll('main .bg-white.border'), function (d) {
+      return /PERFIL/i.test(d.textContent);
+    })[0];
+    if (seccionPerfil) {
+      var p = seccionPerfil.querySelector('p');
+      if (p) p.textContent = u.biografia || curso.descripcion || 'Sin descripcion por el momento.';
+    }
+
+    // Niveles del curso con el mismo diseno.
+    var tituloNiveles = Array.prototype.filter.call(document.querySelectorAll('main h4'), function (h) {
+      return /Fases y Niveles/i.test(h.textContent);
+    })[0];
+    if (tituloNiveles && tituloNiveles.parentNode) {
+      Array.prototype.slice.call(tituloNiveles.parentNode.querySelectorAll('.level-box-card')).forEach(function (el) { el.remove(); });
+      niveles.forEach(function (n) {
+        var caja = document.createElement('div');
+        caja.className = 'level-box-card mb-3';
+        var inscrito = !!curso.inscrito;
+        var accion = inscrito
+          ? '<a href="reproducirCurso.html?id_curso=' + curso.id + '&id_nivel=' + n.id + '" class="btn-iniciar-curso shadow-sm"><i class="fa fa-play-circle mr-1"></i> Iniciar Curso</a>'
+          : '<a href="pago.html?id_curso=' + curso.id + '" class="btn-comprar-curso shadow-sm"><i class="fa fa-shopping-cart mr-1"></i> Comprar Curso</a>';
+        caja.innerHTML =
+          '<p class="text-muted small font-weight-bold mb-2">EN ESTE NIVEL APRENDERAS: ' + esc(n.titulo || '') + '</p>' +
+          '<div class="text-center mb-3 bg-light p-2 rounded">' +
+            '<img src="' + esc(n.imagen || curso.imagen || 'curso.png') + '" class="img-fluid rounded shadow-sm" style="max-height: 220px; width: 100%; object-fit: cover;" alt="' + esc(n.titulo || '') + '" onerror="this.src=\'WhiteArt.png\'">' +
+          '</div>' +
+          '<div class="d-flex align-items-center justify-content-between flex-wrap bg-light p-3 rounded-pill border">' +
+            '<div>' +
+              '<h5 class="font-weight-bold mb-0" style="color: #2563eb; font-size: 0.95rem;">' + esc(n.titulo || '') + '</h5>' +
+              '<small class="' + (inscrito ? 'text-success' : 'text-primary') + ' font-weight-bold">' + (inscrito ? 'Inscrito' : esc(curso.costo_total_fmt || money(curso.costo_total))) + '</small>' +
+            '</div>' +
+            '<div>' + accion + '</div>' +
+          '</div>';
+        tituloNiveles.parentNode.appendChild(caja);
+      });
+    }
+
+    // Me gusta real desde el corazon del diseno.
+    window.toggleFavoritoMaestro = function (btn) {
+      Api.like(curso.id).then(function (r) {
+        if (btn) btn.classList.toggle('active-fav', !!r.data.favorito);
+        mostrarToast(r.mensaje || 'Favoritos actualizado.');
+      }).catch(apiError);
+    };
+  }
+  initDetalle.preservaDiseno = true;
 
   // ---------- Perfil del estudiante (respeta el diseno original) ----------
   function setText(id, valor) {
