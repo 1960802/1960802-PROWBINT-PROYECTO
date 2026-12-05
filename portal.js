@@ -1565,8 +1565,8 @@
           '<i class="fa fa-credit-card mr-2 text-primary"></i> Pagar con tarjeta</button>';
       cajaPago.appendChild(fila);
 
-      document.getElementById('btnTransferencia').addEventListener('click', function () { pagarSimulado(curso, 'transferencia'); });
-      document.getElementById('btnTarjeta').addEventListener('click', function () { pagarSimulado(curso, 'tarjeta'); });
+      document.getElementById('btnTransferencia').addEventListener('click', function () { pagarSimulado(curso, 'transferencia', nivelPedido); });
+      document.getElementById('btnTarjeta').addEventListener('click', function () { pagarSimulado(curso, 'tarjeta', nivelPedido); });
     }
 
     // Retorno de PayPal con la orden aprobada.
@@ -1593,11 +1593,12 @@
       if (enlace && enlace.href) { window.location.href = enlace.href; return; }
       var cap = await Api.paypalCapturar(d.id || d.orderID || '', idCurso);
       mostrarToast((cap.data && cap.data.mensaje) || 'Pago de PayPal aprobado.', 'success');
-      window.location.href = (typeof destinoCurso !== 'undefined' ? destinoCurso : ((REPRODUCTORES_CURSO[idCurso] || [])[0] || 'reproducirCurso.html')) + '?id_curso=' + (typeof curso !== 'undefined' ? curso.id : idCurso);
+      window.location.href = destinoPropio + '?id_curso=' + curso.id;
     } catch (e) { apiError(e); }
   }
 
-  async function pagarSimulado(curso, metodo) {
+  async function pagarSimulado(curso, metodo, nivel) {
+    var destinoPropio = ((REPRODUCTORES_CURSO[curso.id] || [])[(nivel || 1) - 1]) || ((REPRODUCTORES_CURSO[curso.id] || [])[0]) || 'reproducirCurso.html';
     var data = await waModal({
       title: 'Pago con ' + metodo,
       bodyHtml:
@@ -1614,13 +1615,13 @@
     try {
       var r = await Api.registrarPago({ id_curso: curso.id, metodo_pago: metodo, referencia: referencia });
       mostrarToast(r.mensaje || 'Pago registrado. Curso desbloqueado.', 'success');
-      window.location.href = (typeof destinoCurso !== 'undefined' ? destinoCurso : ((REPRODUCTORES_CURSO[idCurso] || [])[0] || 'reproducirCurso.html')) + '?id_curso=' + (typeof curso !== 'undefined' ? curso.id : idCurso);
+      window.location.href = destinoPropio + '?id_curso=' + curso.id;
     } catch (e) {
         apiError(e);
         var aviso = document.createElement('div');
         aviso.className = 'alert alert-success text-center font-weight-bold';
         aviso.innerHTML = '<i class="fa fa-check-circle mr-1"></i> Ya cuentas con este curso. ' +
-          '<a href="' + destinoCurso + '?id_curso=' + curso.id + '" class="btn btn-sm btn-success rounded-pill ml-2 font-weight-bold">Ir al curso</a>';
+          '<a href="' + destinoPropio + '?id_curso=' + curso.id + '" class="btn btn-sm btn-success rounded-pill ml-2 font-weight-bold">Ir al curso</a>';
         var resumen = document.querySelector('.course-summary-box');
         if (resumen && resumen.parentNode) resumen.parentNode.insertBefore(aviso, resumen);
       }
