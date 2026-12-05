@@ -17,6 +17,7 @@ require_once dirname(__DIR__) . '/app/Models/Usuario.php';
 require_once dirname(__DIR__) . '/app/Models/Publicacion.php';
 require_once dirname(__DIR__) . '/app/Models/Categoria.php';
 require_once dirname(__DIR__) . '/app/Models/Curso.php';
+require_once dirname(__DIR__) . '/app/Models/Mensaje.php';
 
 require_once dirname(__DIR__) . '/app/Controllers/AuthController.php';
 require_once dirname(__DIR__) . '/app/Controllers/PerfilController.php';
@@ -25,6 +26,7 @@ require_once dirname(__DIR__) . '/app/Controllers/CategoriaController.php';
 require_once dirname(__DIR__) . '/app/Controllers/AdminController.php';
 require_once dirname(__DIR__) . '/app/Controllers/PayPalController.php';
 require_once dirname(__DIR__) . '/app/Controllers/CursoController.php';
+require_once dirname(__DIR__) . '/app/Controllers/MensajeController.php';
 
 require_once dirname(__DIR__) . '/app/Services/PayPalService.php';
 
@@ -40,6 +42,7 @@ use App\Controllers\CategoriaController;
 use App\Controllers\AdminController;
 use App\Controllers\PayPalController;
 use App\Controllers\CursoController;
+use App\Controllers\MensajeController;
 
 Env::load(dirname(__DIR__) . '/.env');
 $config = require dirname(__DIR__) . '/config/config.php';
@@ -90,6 +93,10 @@ $router->post('paypal/capturar',     [PayPalController::class, 'capturarOrden'],
 // --- Cursos (requieren sesion activa) ---
 $router->get('cursos/kardex',      [CursoController::class, 'obtenerKardex'],  [new AuthMiddleware()]);
 $router->post('cursos/completar',  [CursoController::class, 'guardarProgreso'], [new AuthMiddleware()]);
+
+// --- Mensajeria (requiere sesion activa) ---
+$router->get('mensajes/conversacion', [MensajeController::class, 'obtenerConversacion'], [new AuthMiddleware()]);
+$router->post('mensajes/enviar',      [MensajeController::class, 'enviarMensaje'],      [new AuthMiddleware()]);
 
 $router->get('admin/usuarios',       [AdminController::class, 'usuarios'],        [new AuthMiddleware(['administrador'])]);
 $router->post('admin/usuarios/bloquear', [AdminController::class, 'bloquear'],   [new AuthMiddleware(['administrador'])]);

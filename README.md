@@ -34,8 +34,8 @@ PRIMER AVANCE/
 │   ├── Core/              # Env, Config, Database, Router, HttpException
 │   ├── Middleware/        # CorsMiddleware, AuthMiddleware
 │   ├── Helpers/           # Response, Validador, Upload
-│   ├── Models/            # Usuario, Publicacion, Categoria, Curso
-│   ├── Controllers/       # Auth, Perfil, Publicacion, Categoria, Admin, PayPal, Curso
+│   ├── Models/            # Usuario, Publicacion, Categoria, Curso, Mensaje
+│   ├── Controllers/       # Auth, Perfil, Publicacion, Categoria, Admin, PayPal, Curso, Mensaje
 │   └── Services/          # PayPalService (Orders v2)
 ├── config/
 │   └── config.php         # Configuración central (lee .env)
@@ -143,6 +143,8 @@ Todos los usuarios de prueba usan la contraseña **`WhiteArt123!`**.
 | GET | `/categorias` | Público | Listar categorías |
 | GET | `/cursos/kardex` | Sesión | Kardex académico del usuario |
 | POST | `/cursos/completar` | Sesión | Marcar nivel completado y recalcular progreso |
+| GET | `/mensajes/conversacion` | Sesión | Conversación con un instructor/estudiante (`id_destinatario`) |
+| POST | `/mensajes/enviar` | Sesión | Enviar mensaje (`id_destinatario`, `mensaje`, `id_curso` opcional) |
 | POST | `/paypal/crear-orden` | Sesión | Crear orden en PayPal Orders v2 |
 | POST | `/paypal/capturar` | Sesión | Capturar una orden aprobada |
 | GET | `/admin/usuarios` | **Administrador** | Listar usuarios |
@@ -164,6 +166,21 @@ const res = await fetch('api/cursos/completar', {
 const data = await res.json();
 mostrarProgresoEnPantalla(data.data.progreso); // sin recargar
 ```
+
+### Mensajería interna (chat alumno–instructor)
+
+La página `mensajes.html` consume `GET /mensajes/conversacion` y
+`POST /mensajes/enviar` con `fetch` + `async/await` y `credentials: 'include'`,
+de modo que la conversación se actualiza **sin recargar la página**. Los mensajes
+se guardan en la tabla `mensajes`, ya incluida en el respaldo de la base.
+
+- El alumno elige al instructor desde la lista de contactos (Mateo, Valeria,
+  Ximena, Damián o Sofía).
+- Si al enviar no se indica `id_curso`, el backend usa el **primer curso del
+  instructor destinatario** (la tabla `mensajes` exige `id_curso`).
+- Cuando un instructor responde a un alumno debe enviar el `id_curso`
+  correspondiente.
+- Ambas rutas están protegidas por `AuthMiddleware`: sin sesión responden `401`.
 
 ---
 
@@ -213,7 +230,7 @@ Archivo: `postman/WhiteArt_API.postman_collection.json`
 3. Ejecutar **Auth → Login** (credenciales de administrador ya cargadas); Postman
    conserva la cookie de sesión.
 4. Probar el resto de carpetas: **Perfil**, **Publicaciones**, **Cursos**,
-   **PayPal** y **Admin**.
+   **Mensajes**, **PayPal** y **Admin**.
 
 La colección incluye todos los endpoints de la tabla anterior.
 
@@ -229,7 +246,8 @@ La colección incluye todos los endpoints de la tabla anterior.
 | Colección Postman sincronizada | ✅ | `postman/WhiteArt_API.postman_collection.json` |
 | API de terceros | ✅ | PayPal Orders v2 (`app/Services/PayPalService.php`) |
 | Middleware de acceso | ✅ | `CorsMiddleware`, `AuthMiddleware` |
-| Consumo con `fetch` + promesas sin recargar | ✅ | `index.html`, `kardex.html`, `pago.html`, etc. |
+| Consumo con `fetch` + promesas sin recargar | ✅ | `index.html`, `kardex.html`, `pago.html`, `mensajes.html` |
+| Mensajería interna (chat) | ✅ | `mensajes.html`, `MensajeController`, `Mensaje` |
 | Registro solo para estudiantes | ✅ | `AuthController::registro` |
 | Hash de contraseñas + bloqueo a los 3 intentos | ✅ | `AuthController::login`, `Usuario` |
 | Inicio de sesión con Google (extra) | ✅ | `AuthController::google`, `index.html` |
@@ -245,6 +263,8 @@ La colección incluye todos los endpoints de la tabla anterior.
 6. Completar un nivel y ver el progreso actualizado en el kardex.
 7. Crear una orden PayPal (sandbox) y mostrar el enlace de aprobación.
 8. Ejecutar la colección de Postman.
+9. Abrir `mensajes.html`, enviar un mensaje a un instructor y mostrar la
+   conversación actualizada sin recargar.
 
 Capturas recomendadas: estructura de carpetas, `whiteart_respaldo.sql` importado,
 Postman con login/401/403, kardex y respuesta de PayPal.

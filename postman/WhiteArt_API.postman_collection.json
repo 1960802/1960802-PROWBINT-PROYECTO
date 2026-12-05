@@ -212,6 +212,32 @@
 			]
 		},
 		{
+			"name": "Mensajes (chat alumno-instructor)",
+			"item": [
+				{
+					"name": "Obtener conversacion",
+					"request": {
+						"method": "GET",
+						"url": {"raw": "{{BASE_URL}}/api/mensajes/conversacion?id_destinatario=2", "host": ["{{BASE_URL}}"], "path": ["api", "mensajes", "conversacion"], "query": [{"key": "id_destinatario", "value": "2"}]}
+					}
+				},
+				{
+					"name": "Enviar mensaje",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id_destinatario\": 2,\n  \"mensaje\": \"Hola maestro, tengo una duda del curso\"\n}"
+						},
+						"url": {"raw": "{{BASE_URL}}/api/mensajes/enviar", "host": ["{{BASE_URL}}"], "path": ["api", "mensajes", "enviar"]}
+					}
+				}
+			]
+		},
+		{
 			"name": "Admin (solo administrador)",
 			"item": [
 				{

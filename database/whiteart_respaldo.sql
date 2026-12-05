@@ -198,7 +198,7 @@ CREATE TABLE `inscripciones` (
   KEY `id_curso` (`id_curso`),
   CONSTRAINT `inscripciones_ibfk_1` FOREIGN KEY (`id_estudiante`) REFERENCES `usuarios` (`id`),
   CONSTRAINT `inscripciones_ibfk_2` FOREIGN KEY (`id_curso`) REFERENCES `cursos` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -207,6 +207,7 @@ CREATE TABLE `inscripciones` (
 
 LOCK TABLES `inscripciones` WRITE;
 /*!40000 ALTER TABLE `inscripciones` DISABLE KEYS */;
+INSERT INTO `inscripciones` VALUES (1,7,1,'2026-12-05 12:28:36','2026-12-05 12:33:21','completo',2,100,10.00);
 /*!40000 ALTER TABLE `inscripciones` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -294,7 +295,7 @@ CREATE TABLE `progreso_niveles` (
   KEY `id_nivel` (`id_nivel`),
   CONSTRAINT `progreso_niveles_ibfk_1` FOREIGN KEY (`id_inscripcion`) REFERENCES `inscripciones` (`id`) ON DELETE CASCADE,
   CONSTRAINT `progreso_niveles_ibfk_2` FOREIGN KEY (`id_nivel`) REFERENCES `niveles_curso` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -303,6 +304,7 @@ CREATE TABLE `progreso_niveles` (
 
 LOCK TABLES `progreso_niveles` WRITE;
 /*!40000 ALTER TABLE `progreso_niveles` DISABLE KEYS */;
+INSERT INTO `progreso_niveles` VALUES (1,1,1,1,'2026-12-05 12:33:21'),(2,1,2,1,'2026-12-05 12:28:53');
 /*!40000 ALTER TABLE `progreso_niveles` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -375,13 +377,9 @@ CREATE TABLE `usuarios` (
 
 LOCK TABLES `usuarios` WRITE;
 /*!40000 ALTER TABLE `usuarios` DISABLE KEYS */;
-INSERT INTO `usuarios` VALUES (1,'Admin','WhiteArt','admin@whiteart.test','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','administrador',NULL,NULL,1,0,NULL,'2026-10-24 06:03:41'),(2,'Mateo','Morales','mateo.morales@whiteart.com','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','instructor',NULL,NULL,1,0,NULL,'2026-10-24 06:07:50'),(3,'Valeria','Garza Treviño','Valeria.Garza@whiteart.com','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','instructor',NULL,NULL,1,0,NULL,'2026-10-24 06:07:50'),(4,'Ximena ','Rangel Solis','Ximena_Rangel@whiteart.com','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','instructor',NULL,NULL,1,0,NULL,'2026-10-24 06:07:50'),(5,'Damián Garza','Elizondo','damian.garza@whiteart.test','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','instructor',NULL,NULL,1,0,NULL,'2026-12-05 06:10:57'),(6,'Sofía Alanís','Garza','sofia.alanis@whiteart.test','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','instructor',NULL,NULL,1,0,NULL,'2026-12-05 06:10:57'),(7,'Angel','Jimenez','angel13@gmail.com','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','estudiante','/whiteart/PRIMER AVANCE/public/uploads/perfiles/9bfcc904c0d5fcfe218979cbe3b9fbc1.jpg','hola',1,0,NULL,'2026-12-02 06:39:56');
+INSERT INTO `usuarios` VALUES (1,'Admin','WhiteArt','admin@whiteart.test','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','administrador',NULL,NULL,1,0,NULL,'2026-10-24 06:03:41'),(2,'Mateo','Morales','mateo.morales@whiteart.com','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','instructor',NULL,NULL,1,0,NULL,'2026-10-24 06:07:50'),(3,'Valeria','Garza Treviño','Valeria.Garza@whiteart.com','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','instructor',NULL,NULL,1,0,NULL,'2026-10-24 06:07:50'),(4,'Ximena ','Rangel Solis','Ximena_Rangel@whiteart.com','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','instructor',NULL,NULL,1,0,NULL,'2026-10-24 06:07:50'),(5,'Damián Garza','Elizondo','damian.garza@whiteart.test','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','instructor',NULL,NULL,1,0,NULL,'2026-12-05 06:10:57'),(6,'Sofía Alanís','Garza','sofia.alanis@whiteart.test','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','instructor',NULL,NULL,1,0,NULL,'2026-12-05 06:10:57'),(7,'Angel','Jimenez','angel13@gmail.com','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','estudiante','/whiteart/PRIMER AVANCE/public/uploads/perfiles/20fc3ce49752f9ca8fed6b294436bdfa.jpg','hola',1,0,NULL,'2026-12-02 06:39:56');
 /*!40000 ALTER TABLE `usuarios` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Dumping routines for database 'whiteart'
---
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -392,4 +390,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-05 12:19:02
+-- Dump completed on 2026-12-05 13:09:37
