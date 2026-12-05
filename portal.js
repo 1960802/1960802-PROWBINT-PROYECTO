@@ -1251,6 +1251,13 @@
       }).catch(apiError);
       return false;
     };
+
+    // Refresca la tabla de moderacion para ver los reportes nuevos sin recargar.
+    setInterval(function () {
+      Api.adminComentariosReportados().then(function (r) {
+        pintarModeracion((r.data && r.data.comentarios) || []);
+      }).catch(function () {});
+    }, 20000);
   }
   initAdmin.preservaDiseno = true;
 

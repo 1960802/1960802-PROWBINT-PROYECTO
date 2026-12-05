@@ -38,7 +38,7 @@ return [
 
     'session' => [
         'name'     => Env::get('SESSION_NAME', 'whiteart_sid'),
-        'lifetime' => (int) Env::get('SESSION_LIFETIME', '7200'),
+        'lifetime' => (int) Env::get('SESSION_LIFETIME', '28800'),
         'samesite' => Env::get('SESSION_SAMESITE', 'Lax'),
     ],
 

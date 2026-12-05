@@ -60,6 +60,8 @@ Config::load($config);
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
     $ses = Config::get('session');
+        $vidaSesion = (int) ($ses['lifetime'] ?? 28800);
+        ini_set('session.gc_maxlifetime', (string) $vidaSesion);
     session_name($ses['name'] ?? 'whiteart_sid');
     session_set_cookie_params([
         'lifetime' => (int) ($ses['lifetime'] ?? 7200),
@@ -69,6 +71,15 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
         'samesite' => $ses['samesite'] ?? 'Lax',
     ]);
     session_start();
+    // Renueva la cookie en cada peticion para que la sesion no caduque al refrescar.
+    if (!empty($_SESSION['usuario_id'])) {
+        setcookie(session_name(), session_id(), [
+            'expires'  => time() + $vidaSesion,
+            'path'     => '/',
+            'httponly' => true,
+            'samesite' => $ses['samesite'] ?? 'Lax',
+        ]);
+    }
 }
 
 if (Config::get('app.debug')) {
