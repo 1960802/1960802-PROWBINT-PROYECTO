@@ -1557,7 +1557,15 @@
       var r = await Api.registrarPago({ id_curso: curso.id, metodo_pago: metodo, referencia: referencia });
       mostrarToast(r.mensaje || 'Pago registrado. Curso desbloqueado.', 'success');
       window.location.href = (typeof destinoCurso !== 'undefined' ? destinoCurso : ((REPRODUCTORES_CURSO[idCurso] || [])[0] || 'reproducirCurso.html')) + '?id_curso=' + (typeof curso !== 'undefined' ? curso.id : idCurso);
-    } catch (e) { apiError(e); setTimeout(function () { window.location.href = destinoCurso + '?id_curso=' + curso.id; }, 1200); }
+    } catch (e) {
+        apiError(e);
+        var aviso = document.createElement('div');
+        aviso.className = 'alert alert-success text-center font-weight-bold';
+        aviso.innerHTML = '<i class="fa fa-check-circle mr-1"></i> Ya cuentas con este curso. ' +
+          '<a href="' + destinoCurso + '?id_curso=' + curso.id + '" class="btn btn-sm btn-success rounded-pill ml-2 font-weight-bold">Ir al curso</a>';
+        var resumen = document.querySelector('.course-summary-box');
+        if (resumen && resumen.parentNode) resumen.parentNode.insertBefore(aviso, resumen);
+      }
   }
 
   // ---------- Crear curso ----------
