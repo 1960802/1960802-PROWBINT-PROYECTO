@@ -192,7 +192,8 @@
             '<button type="button" class="btn ' + (opts.danger ? 'btn-danger' : 'btn-primary') + '" data-ok>' + esc(opts.okLabel || 'Aceptar') + '</button>' +
           '</div>' +
         '</div>';
-      document.body.appendChild(ov);
+      var hostModal = document.querySelector('.modal.show') || document.body;
+      hostModal.appendChild(ov);
       setTimeout(function () { ov.classList.add('wa-modal-show'); }, 10);
 
       function close(result) {
