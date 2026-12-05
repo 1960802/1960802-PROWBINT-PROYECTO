@@ -436,7 +436,43 @@
     });
   }
 
-  // ---------- Dashboard del instructor (pagina de inicio) ----------
+  // ---------- Dashboard del instructor (respeta el diseno original) ----------
+  var CATEGORIAS_VISIBLES = { 'Animacion': 'Animación', 'Fotografia': 'Fotografía', 'Poesia': 'Poesía' };
+  var BADGES_CATEGORIA = ['badge-primary', 'badge-info', 'badge-secondary', 'badge-dark', 'badge-success', 'badge-warning'];
+
+  function categoriaVisible(nombre) {
+    return CATEGORIAS_VISIBLES[nombre] || nombre || 'General';
+  }
+
+  function tarjetaCursoInstructor(c, indice) {
+    var avg = Number(c.calificacion_promedio) || 0;
+    var badge = BADGES_CATEGORIA[indice % BADGES_CATEGORIA.length];
+    var foto = S.user && S.user.foto_perfil ? avatar(S.user.foto_perfil) : 'WhiteArt.png';
+    var nombreMaestro = S.user ? (S.user.nombre + ' ' + (S.user.apellido || '')).trim() : 'Instructor';
+
+    return '<div class="d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">' +
+      '<div class="d-flex align-items-center mb-2 mb-sm-0">' +
+        '<img src="' + esc(foto) + '" class="course-teacher-img mr-3" alt="' + esc(nombreMaestro) + '">' +
+        '<div>' +
+          '<span class="badge ' + badge + ' px-2 py-1 mb-1 font-weight-bold" style="font-size: 0.65rem;">' + esc(String(categoriaVisible(c.categoria)).toUpperCase()) + '</span>' +
+          '<h5 class="mb-0 font-weight-bold" style="color: #2563eb; font-size: 1rem;">' + esc(c.titulo) + '</h5>' +
+          '<small class="text-muted font-weight-bold">' + esc(String(c.descripcion || c.costo_total_fmt || '').slice(0, 90)) + '</small>' +
+        '</div>' +
+      '</div>' +
+      '<div class="d-flex align-items-center justify-content-between w-100 w-sm-auto mt-2 mt-sm-0">' +
+        '<div class="badge badge-warning px-2 py-1 mr-3 text-dark font-weight-bold" style="font-size: 0.8rem;">' +
+          '<i class="fa fa-star text-warning mr-1"></i> ' + (avg ? avg.toFixed(1) : 'Nuevo') +
+        '</div>' +
+        '<div class="d-flex align-items-center">' +
+          '<a href="detalleCursoInstructor.html?id=' + c.id + '" class="btn btn-sm btn-primary rounded-pill px-4 mr-2" style="min-height: auto; font-size: 0.8rem;">Info</a>' +
+          '<button class="btn-favorito-img" onclick="toggleFavorito(this)" title="Marcar como favorito">' +
+            '<img src="favorito.png" alt="Favorito">' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
   async function initDashboardInstructor() {
     var r = await Api.instructorDashboard();
     var d = r.data;
@@ -444,84 +480,59 @@
     var resumen = d.resumen || {};
     S.cursos = cursos;
 
-    var temas = [];
-    cursos.forEach(function (c) {
-      if (c.categoria && temas.indexOf(c.categoria) === -1) temas.push(c.categoria);
-    });
+    // Panel derecho: datos del instructor que inicio sesion.
+    var panel = document.querySelector('main .col-12.col-lg-4');
+    if (panel && S.user) {
+      var fotoPanel = panel.querySelector('img.avatar-circle');
+      if (fotoPanel && S.user.foto_perfil) fotoPanel.src = avatar(S.user.foto_perfil);
 
-    var chips = '<button class="wa-tab active" data-cat="">Todos los temas</button>' +
-      temas.map(function (c) {
-        return '<button class="wa-tab" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
-      }).join('');
+      var nombrePanel = panel.querySelector('a.font-weight-bold');
+      if (nombrePanel) nombrePanel.textContent = (S.user.nombre + ' ' + (S.user.apellido || '')).trim();
 
-    var body =
-      '<div class="row">' +
-        stat('Cursos publicados', val(resumen.total_cursos, 0), '#2563eb', 'fa-book-open') +
-        stat('Alumnos', val(resumen.total_alumnos, 0), '#0f766e', 'fa-users') +
-        stat('Ventas', val(resumen.total_ventas, 0), '#7c3aed', 'fa-shopping-cart') +
-        stat('Ingresos', esc(resumen.ingresos_fmt || money(resumen.ingresos)), '#d97706', 'fa-coins') +
-      '</div>' +
-      '<div class="d-flex justify-content-between align-items-center flex-wrap mb-2">' +
-        '<h5 class="font-weight-bold mb-0 text-dark">Mis cursos</h5>' +
-        '<div class="wa-tabs mt-2 mt-sm-0" id="waTemas">' + chips + '</div>' +
-      '</div>' +
-      '<div class="row" id="waGridInstructor"></div>';
-
-    shell('Hola, ' + esc(S.user.nombre), 'Administra tus cursos, revisa a tus alumnos y tus ventas.', body,
-      '<a href="crearCurso.html" class="btn btn-primary wa-pill"><i class="fas fa-plus mr-1"></i>Nuevo curso</a>');
-
-    renderInstructorGrid(cursos, '');
-
-    qa('#waTemas .wa-tab').forEach(function (b) {
-      b.addEventListener('click', function () {
-        qa('#waTemas .wa-tab').forEach(function (x) { x.classList.remove('active'); });
-        b.classList.add('active');
-        renderInstructorGrid(cursos, b.getAttribute('data-cat'));
-      });
-    });
-  }
-
-  function renderInstructorGrid(cursos, cat) {
-    var host = q('#waGridInstructor');
-    if (!host) return;
-
-    var filtrados = cat ? cursos.filter(function (c) { return String(c.categoria) === cat; }) : cursos;
-
-    if (!filtrados.length) {
-      host.innerHTML = '<div class="col-12"><div class="wa-card wa-card-pad wa-empty">No hay cursos para este tema. <a href="crearCurso.html">Publica tu primer curso</a>.</div></div>';
-      return;
+      var numeros = panel.querySelectorAll('strong');
+      if (numeros[0]) numeros[0].textContent = val(resumen.total_cursos, cursos.length);
+      if (numeros[1]) numeros[1].textContent = val(resumen.total_alumnos, 0);
     }
 
-    host.innerHTML = filtrados.map(function (c) {
-      var avg = Number(c.calificacion_promedio) || 0;
-      return '<div class="col-12 col-sm-6 col-lg-4 mb-4">' +
-        '<div class="wa-card wa-course">' +
-          '<img src="' + esc(courseImage(c)) + '" alt="' + esc(c.titulo) + '" onerror="this.src=\'WhiteArt.png\'">' +
-          '<div class="wa-course-body">' +
-            '<div class="d-flex justify-content-between align-items-start mb-1">' +
-              '<span class="badge badge-light border">' + esc(val(c.categoria, 'General')) + '</span>' +
-              '<span class="wa-star">' + stars(avg) + '</span>' +
-            '</div>' +
-            '<h6>' + esc(c.titulo) + '</h6>' +
-            '<p class="small text-muted mb-2" style="flex:1">' + esc(String(c.descripcion || '').slice(0, 84)) + '</p>' +
-            '<div class="d-flex justify-content-between small text-muted mb-2">' +
-              '<span><i class="fas fa-users mr-1"></i>' + val(c.total_alumnos, 0) + ' alumnos</span>' +
-              '<span><i class="fas fa-shopping-cart mr-1"></i>' + val(c.total_ventas, 0) + ' ventas</span>' +
-            '</div>' +
-            '<div class="d-flex justify-content-between align-items-center mb-2">' +
-              '<span class="wa-price">' + esc(c.costo_total_fmt || money(c.costo_total)) + '</span>' +
-              '<span class="small text-success">' + esc(c.ingresos_fmt || money(c.ingresos)) + '</span>' +
-            '</div>' +
-            '<div class="d-flex">' +
-              '<a href="detalleCursoInstructor.html?id=' + c.id + '" class="btn btn-sm btn-light border flex-fill mr-1">Ver</a>' +
-              '<a href="editarCurso.html?id=' + c.id + '" class="btn btn-sm btn-outline-primary mr-1" title="Editar"><i class="fas fa-edit"></i></a>' +
-              '<button class="btn btn-sm btn-outline-danger" title="Dar de baja" onclick="WA.borrarCurso(' + c.id + ')"><i class="fas fa-trash"></i></button>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
-    }).join('');
+    // Tarjetas: se conservan las clases y el acomodo originales.
+    var cont = document.getElementById('contenedorCursos');
+    if (!cont) return;
+    var vacio = document.getElementById('sinCursosCategoria');
+
+    Array.prototype.slice.call(cont.querySelectorAll('.course-item')).forEach(function (el) { el.remove(); });
+
+    cursos.forEach(function (c, i) {
+      var card = document.createElement('div');
+      card.className = 'card border-0 shadow-sm p-3 mb-3 course-card-horizontal course-item';
+      card.setAttribute('data-categoria', categoriaVisible(c.categoria));
+      card.innerHTML = tarjetaCursoInstructor(c, i);
+      cont.insertBefore(card, vacio);
+    });
+
+    // Completar la barra de temas si hay categorias nuevas (creadas por el admin).
+    var barra = document.querySelector('.categories-bar');
+    if (barra) {
+      var existentes = Array.prototype.map.call(
+        barra.querySelectorAll('button.btn-categoria'),
+        function (b) { return b.textContent.trim(); }
+      );
+      var vistos = [];
+      cursos.forEach(function (c) {
+        var nombre = categoriaVisible(c.categoria);
+        if (existentes.indexOf(nombre) !== -1 || vistos.indexOf(nombre) !== -1) return;
+        vistos.push(nombre);
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-categoria btn-light border mr-2';
+        b.textContent = nombre;
+        b.setAttribute('onclick', "filtrarCategoria('" + nombre.replace(/'/g, "\\'") + "', this)");
+        barra.appendChild(b);
+      });
+    }
+
+    if (!cursos.length && vacio) vacio.classList.remove('d-none');
   }
+  initDashboardInstructor.preservaDiseno = true;
 
   function renderCourseGrid(cursos) {
     var grid = q('#waGrid');
@@ -1948,7 +1959,10 @@
     }
     if (!mod) return;
 
-    loading();
+    // Los modulos que respetan el diseno original de la pagina no deben pasar
+    // por la pantalla de carga, porque esta reemplaza <main>.
+    if (!mod.preservaDiseno) loading();
+
     try { await mod(); }
     catch (e) { console.error(e); apiError(e); errorPanel(e); }
   });
