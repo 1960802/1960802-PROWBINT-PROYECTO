@@ -1557,7 +1557,7 @@
       var r = await Api.registrarPago({ id_curso: curso.id, metodo_pago: metodo, referencia: referencia });
       mostrarToast(r.mensaje || 'Pago registrado. Curso desbloqueado.', 'success');
       window.location.href = (typeof destinoCurso !== 'undefined' ? destinoCurso : ((REPRODUCTORES_CURSO[idCurso] || [])[0] || 'reproducirCurso.html')) + '?id_curso=' + (typeof curso !== 'undefined' ? curso.id : idCurso);
-    } catch (e) { apiError(e); }
+    } catch (e) { apiError(e); setTimeout(function () { window.location.href = destinoCurso + '?id_curso=' + curso.id; }, 1200); }
   }
 
   // ---------- Crear curso ----------
