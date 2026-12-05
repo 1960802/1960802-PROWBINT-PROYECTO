@@ -1434,140 +1434,119 @@
   }
   initMensajesInstructor.preservaDiseno = true;
 
-  // ---------- Pago ----------
+  // ---------- Pago (respeta el diseno original) ----------
+  var SLUG_CURSO = { ilustracion: 1, animacion: 2, fotografia: 3, poesia: 4, pintura: 5 };
+  var PRIMER_REPRODUCTOR = {
+    1: 'reproducirCursoIlustracion1.html',
+    2: 'reproducirCurso.html',
+    3: 'reproducirCursoFoto1.html',
+    4: 'reproducirCursoPoesia1.html',
+    5: 'reproducirCursoPintura1.html'
+  };
+
   async function initPago() {
-    var idCurso = Number(queryParam('id_curso') || queryParam('id')) || 2;
-    S.cursoId = idCurso;
-    var token = queryParam('token') || queryParam('orderID');
+    var id = Number(queryParam('id_curso')) || 0;
+    if (!id) {
+      var slug = String(queryParam('curso') || '').toLowerCase().replace(/[0-9]+$/, '');
+      id = SLUG_CURSO[slug] || 0;
+    }
+    if (!id) { id = Number(queryParam('curso')) || 0; }
+    if (!id) return;
 
-    // Regreso desde PayPal: capturar la orden.
+    var res = await Promise.all([Api.cursoDetalle(id), Api.perfil(), Api.misCompras()]);
+    var curso = (res[0].data && res[0].data.curso) || null;
+    var u = (res[1].data && res[1].data.usuario) || {};
+    var compras = (res[2].data && (res[2].data.compras || res[2].data)) || [];
+    if (!curso) return;
+
+    var yaPagado = !!curso.inscrito;
+    setText('tituloCurso', curso.titulo);
+    setText('instructorCurso', 'Instructor: ' + (curso.nombre_maestro || ''));
+    setText('precioCurso', curso.costo_total_fmt || money(curso.costo_total));
+    setText('badgeNivel', 'Nivel ' + (curso.num_niveles || 1) + ' niveles');
+
+    var volver = document.getElementById('btnVolverCurso');
+    if (volver) volver.setAttribute('href', paginaDetalleCurso(curso));
+
+    var destinoCurso = PRIMER_REPRODUCTOR[curso.id] || 'reproducirCurso.html';
+
+    function mostrarAdquirido(mensaje) {
+      var caja = document.querySelector('.checkout-card .text-center.p-4');
+      if (!caja) return;
+      caja.innerHTML =
+        '<div class="mb-2 text-success"><i class="fa fa-check-circle fa-3x"></i></div>' +
+        '<h5 class="font-weight-bold text-dark mb-1">Curso adquirido</h5>' +
+        '<p class="text-muted small mb-3">' + esc(mensaje || 'Tu pago se registro correctamente.') + '</p>' +
+        '<a href="' + destinoCurso + '?id_curso=' + curso.id + '" class="btn btn-primary rounded-pill px-4 font-weight-bold" style="background-color:#2563eb;border:none;">' +
+          '<i class="fa fa-play-circle mr-1"></i> Ir al curso</a>';
+      var nota = document.querySelector('.checkout-card .text-center small.text-muted');
+      if (nota) nota.textContent = 'Ya puedes ver el curso que pagaste desde tu kardex o aqui mismo.';
+    }
+
+    if (yaPagado) { mostrarAdquirido('Ya tienes acceso a este curso.'); return; }
+
+    // Tres opciones de pago dentro del mismo diseno.
+    var cajaPago = document.querySelector('.checkout-card .text-center.p-4');
+    if (!cajaPago) return;
+    var botonPayPal = cajaPago.querySelector('.btn-paypal-checkout');
+    if (botonPayPal) {
+      botonPayPal.setAttribute('onclick', '');
+      botonPayPal.addEventListener('click', function () { pagarConPayPal(curso.id); });
+      var fila = document.createElement('div');
+      fila.className = 'mt-2';
+      fila.innerHTML =
+        '<button type="button" class="btn-paypal-checkout shadow-sm mb-2" style="background:#fff;border:1.5px solid #d1d5db;color:#1f2937;" id="btnTransferencia">' +
+          '<i class="fa fa-university mr-2 text-success"></i> Pagar por transferencia</button><br>' +
+        '<button type="button" class="btn-paypal-checkout shadow-sm" style="background:#fff;border:1.5px solid #d1d5db;color:#1f2937;" id="btnTarjeta">' +
+          '<i class="fa fa-credit-card mr-2 text-primary"></i> Pagar con tarjeta</button>';
+      cajaPago.appendChild(fila);
+
+      document.getElementById('btnTransferencia').addEventListener('click', function () { pagarSimulado(curso, 'transferencia'); });
+      document.getElementById('btnTarjeta').addEventListener('click', function () { pagarSimulado(curso, 'tarjeta'); });
+    }
+
+    // Retorno de PayPal con la orden aprobada.
+    var token = queryParam('token');
     if (token) {
-      var pendiente = sessionStorage.getItem('wa_paypal_curso');
-      var cursoCaptura = Number(pendiente) || idCurso;
-      shell('Confirmando pago', 'Estamos capturando tu orden de PayPal...', '<div class="wa-card wa-card-pad text-center"><i class="fas fa-spinner fa-spin fa-2x mb-3 text-primary"></i><p>No cierres esta ventana.</p></div>');
       try {
-        await Api.paypalCapturar(token, cursoCaptura);
-        sessionStorage.removeItem('wa_paypal_curso');
-        mostrarToast('Pago con PayPal aprobado. Curso desbloqueado.');
-        setTimeout(function () { window.location.href = 'kardex.html'; }, 1200);
-      } catch (e) {
-        apiError(e);
-        setTimeout(function () { window.location.href = 'pago.html?id_curso=' + cursoCaptura; }, 1600);
-      }
-      return;
-    }
-
-    var r = await Api.cursoDetalle(idCurso);
-    var c = r.data.curso;
-    S.curso = c;
-
-    var body =
-      '<div class="row">' +
-        '<div class="col-12 col-lg-5 mb-4"><div class="wa-card">' +
-          '<img src="' + esc(courseImage(c)) + '" style="width:100%;height:190px;object-fit:cover" onerror="this.src=\'WhiteArt.png\'">' +
-          '<div class="wa-card-pad"><h5 class="font-weight-bold mb-1">' + esc(c.titulo) + '</h5>' +
-          '<p class="text-muted small mb-2">' + esc(c.nombre_maestro) + ' · ' + esc(val(c.categoria, 'General')) + '</p>' +
-          '<p class="mb-2">' + esc(String(c.descripcion || '').slice(0, 160)) + '</p>' +
-          '<div class="d-flex justify-content-between"><span class="text-muted">Total a pagar</span><span class="wa-price h5 mb-0">' + esc(c.costo_total_fmt || money(c.costo_total)) + '</span></div></div>' +
-        '</div></div>' +
-        '<div class="col-12 col-lg-7 mb-4"><div class="wa-card wa-card-pad">' +
-          '<h5 class="font-weight-bold mb-3"><i class="fas fa-credit-card text-primary mr-2"></i>Forma de pago</h5>' +
-          '<div class="wa-tabs mb-3" id="waPagoTabs">' +
-            '<button class="wa-tab active" data-metodo="paypal">PayPal</button>' +
-            '<button class="wa-tab" data-metodo="tarjeta">Tarjeta</button>' +
-            '<button class="wa-tab" data-metodo="transferencia">Transferencia</button>' +
-          '</div>' +
-          '<div id="waPagoPanel"></div>' +
-        '</div></div>' +
-      '</div>';
-
-    shell('Pago del curso', 'Elige PayPal (Orders v2) o un pago simulado con tarjeta o transferencia.', body,
-      '<a href="' + detalleHref(c.id) + '" class="btn btn-light border wa-pill">Volver al curso</a>');
-
-    qa('#waPagoTabs .wa-tab').forEach(function (b) {
-      b.addEventListener('click', function () {
-        qa('#waPagoTabs .wa-tab').forEach(function (x) { x.classList.remove('active'); });
-        b.classList.add('active');
-        renderPagoPanel(b.getAttribute('data-metodo'));
-      });
-    });
-    renderPagoPanel('paypal');
-  }
-
-  function renderPagoPanel(metodo) {
-    var panel = q('#waPagoPanel');
-    if (metodo === 'paypal') {
-      panel.innerHTML = '<div class="alert alert-info small mb-3"><i class="fas fa-info-circle mr-1"></i>Seras redirigido a PayPal para aprobar el pago con tus credenciales sandbox o reales. Al volver, la orden se captura automaticamente en el servidor.</div>' +
-        '<button class="btn btn-primary btn-block py-2" id="waBtnPayPal"><i class="fab fa-paypal mr-2"></i>Pagar con PayPal</button>';
-      q('#waBtnPayPal').addEventListener('click', pagarPayPal);
-    } else if (metodo === 'tarjeta') {
-      panel.innerHTML =
-        '<div class="alert alert-warning small mb-3"><i class="fas fa-flask mr-1"></i>Pago de demostracion: no se cobra dinero real. Los datos se validan en el navegador.</div>' +
-        '<form id="waFormTarjeta">' +
-          '<div class="form-group"><label class="small font-weight-bold">Numero de tarjeta</label><input name="numero" class="form-control" inputmode="numeric" maxlength="19" placeholder="4111 1111 1111 1111" required></div>' +
-          '<div class="form-row"><div class="col-7 form-group"><label class="small font-weight-bold">Titular</label><input name="titular" class="form-control" required></div>' +
-          '<div class="col-5 form-group"><label class="small font-weight-bold">Vencimiento</label><input name="vence" class="form-control" placeholder="MM/AA" maxlength="5" required></div></div>' +
-          '<div class="form-row"><div class="col-6 form-group"><label class="small font-weight-bold">CVV</label><input name="cvv" class="form-control" inputmode="numeric" maxlength="4" required></div>' +
-          '<div class="col-6 form-group d-flex align-items-end"><button class="btn btn-success btn-block" type="submit">Pagar ahora</button></div></div>' +
-        '</form>';
-      q('#waFormTarjeta').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var f = new FormData(e.target);
-        var num = String(f.get('numero')).replace(/\s/g, '');
-        var cvv = String(f.get('cvv'));
-        if (!/^\d{13,19}$/.test(num)) { mostrarToast('El numero de tarjeta no es valido.', 'error'); return; }
-        if (!/^\d{3,4}$/.test(cvv)) { mostrarToast('El CVV no es valido.', 'error'); return; }
-        if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(String(f.get('vence')))) { mostrarToast('Usa el formato MM/AA para el vencimiento.', 'error'); return; }
-        var referencia = 'TARJETA-' + num.slice(-4) + '-' + String(f.get('titular')).slice(0, 20);
-        pagarSimulado('tarjeta', referencia, e.target);
-      });
-    } else {
-      panel.innerHTML =
-        '<div class="alert alert-info small mb-3"><i class="fas fa-university mr-1"></i>Transferencia bancaria simulada. Registra tu referencia para validar el pago.</div>' +
-        '<div class="p-3 mb-3 rounded" style="background:#f8fafc;border:1px dashed #cbd5e1">' +
-          '<div class="small"><strong>Banco:</strong> WhiteArt Banco (demo)</div>' +
-          '<div class="small"><strong>CLABE:</strong> 0123 4567 8901 2345 67</div>' +
-          '<div class="small"><strong>Beneficiario:</strong> WhiteArt S.A. de C.V.</div>' +
-        '</div>' +
-        '<form id="waFormTransferencia">' +
-          '<div class="form-group"><label class="small font-weight-bold">Referencia / folio</label><input name="referencia" class="form-control" placeholder="Ej. SPEI-2026-001" required></div>' +
-          '<button class="btn btn-success btn-block" type="submit"><i class="fas fa-check mr-1"></i>Registrar transferencia</button>' +
-        '</form>';
-      q('#waFormTransferencia').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var f = new FormData(e.target);
-        pagarSimulado('transferencia', String(f.get('referencia')), e.target);
-      });
+        var cap = await Api.paypalCapturar(token, curso.id);
+        mostrarAdquirido((cap.data && cap.data.mensaje) || 'Pago de PayPal aprobado.');
+      } catch (e) { apiError(e); }
     }
   }
+  initPago.preservaDiseno = true;
 
-  function pagarSimulado(metodo, referencia, form) {
-    var btn = q('button[type="submit"]', form);
-    if (btn) btn.disabled = true;
-    Api.registrarPago({ id_curso: S.cursoId, metodo_pago: metodo, referencia: referencia }).then(function (r) {
-      mostrarToast(r.mensaje || 'Pago registrado correctamente.');
-      setTimeout(function () { window.location.href = 'kardex.html'; }, 1200);
-    }).catch(function (e) { apiError(e); if (btn) btn.disabled = false; });
+  async function pagarConPayPal(idCurso) {
+    try {
+      var r = await Api.paypalCrearOrden(idCurso);
+      var d = r.data || {};
+      var enlace = (d.links || []).filter(function (l) { return l.rel === 'approve' || l.rel === 'payer-action'; })[0];
+      if (enlace && enlace.href) { window.location.href = enlace.href; return; }
+      var cap = await Api.paypalCapturar(d.id || d.orderID || '', idCurso);
+      mostrarToast((cap.data && cap.data.mensaje) || 'Pago de PayPal aprobado.', 'success');
+      setTimeout(function () { window.location.reload(); }, 900);
+    } catch (e) { apiError(e); }
   }
 
-  function pagarPayPal() {
-    var btn = q('#waBtnPayPal');
-    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Creando orden...'; }
-    Api.paypalCrearOrden(S.cursoId).then(function (r) {
-      var orden = r.data || {};
-      var link = (orden.links || []).filter(function (l) { return l.rel === 'approve' || l.rel === 'payer-action'; })[0];
-      var url = link && link.href;
-      if (!url) {
-        // Algunos entornos devuelven la orden sin links: abrir checkout con el id.
-        url = 'https://www.sandbox.paypal.com/checkoutnow?token=' + encodeURIComponent(orden.id || '');
-      }
-      sessionStorage.setItem('wa_paypal_curso', String(S.cursoId));
-      window.location.href = url;
-    }).catch(function (e) {
-      apiError(e);
-      mostrarToast('PayPal no esta disponible en este momento. Puedes pagar con tarjeta o transferencia.', 'info');
-      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fab fa-paypal mr-2"></i>Pagar con PayPal'; }
+  async function pagarSimulado(curso, metodo) {
+    var data = await waModal({
+      title: 'Pago con ' + metodo,
+      bodyHtml:
+        '<p class="small text-muted mb-2">' + (metodo === 'transferencia'
+          ? 'Registra la referencia de tu transferencia. Es una demostracion: no se cobra dinero real.'
+          : 'Datos de demostracion: no se cobra dinero real.') + '</p>' +
+        '<div class="form-group mb-0"><label class="small font-weight-bold">Referencia *</label>' +
+        '<input name="referencia" class="form-control" placeholder="Ej. REF-123456" required></div>',
+      okLabel: 'Confirmar pago',
+      collect: true
     });
+    if (!data) return;
+    if (!String(data.referencia || '').trim()) { mostrarToast('La referencia es obligatoria.', 'info'); return; }
+    try {
+      var r = await Api.registrarPago({ id_curso: curso.id, metodo_pago: metodo, referencia: data.referencia });
+      mostrarToast(r.mensaje || 'Pago registrado. Curso desbloqueado.', 'success');
+      setTimeout(function () { window.location.reload(); }, 900);
+    } catch (e) { apiError(e); }
   }
 
   // ---------- Crear curso ----------
