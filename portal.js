@@ -1491,7 +1491,13 @@
       if (nota) nota.textContent = 'Ya puedes ver el curso que pagaste desde tu kardex o aqui mismo.';
     }
 
-    if (yaPagado) { mostrarAdquirido('Ya tienes acceso a este curso.'); return; }
+    if (yaPagado) {
+      var aviso = document.createElement('div');
+      aviso.className = 'alert alert-success text-center font-weight-bold';
+      aviso.innerHTML = '<i class="fa fa-check-circle mr-1"></i> Ya tienes acceso a este curso. <a href="' + destinoCurso + '?id_curso=' + curso.id + '" class="font-weight-bold ml-1">Ir al curso</a>';
+      var resumen = document.querySelector('.course-summary-box');
+      if (resumen && resumen.parentNode) resumen.parentNode.insertBefore(aviso, resumen.nextSibling);
+    }
 
     // Tres opciones de pago dentro del mismo diseno.
     var cajaPago = document.querySelector('.checkout-card .text-center.p-4');
@@ -1522,7 +1528,8 @@
     if (token) {
       try {
         var cap = await Api.paypalCapturar(token, curso.id);
-        mostrarAdquirido((cap.data && cap.data.mensaje) || 'Pago de PayPal aprobado.');
+        mostrarToast((cap.data && cap.data.mensaje) || 'Pago de PayPal aprobado.', 'success');
+        window.location.href = destinoCurso + '?id_curso=' + curso.id;
       } catch (e) { apiError(e); }
     }
   }
@@ -1536,7 +1543,7 @@
       if (enlace && enlace.href) { window.location.href = enlace.href; return; }
       var cap = await Api.paypalCapturar(d.id || d.orderID || '', idCurso);
       mostrarToast((cap.data && cap.data.mensaje) || 'Pago de PayPal aprobado.', 'success');
-      setTimeout(function () { window.location.reload(); }, 900);
+      setTimeout(function () { window.location.href = (typeof destinoCurso !== 'undefined' ? destinoCurso : ((REPRODUCTORES_CURSO[idCurso] || [])[0] || 'reproducirCurso.html')) + '?id_curso=' + (typeof curso !== 'undefined' ? curso.id : idCurso); }, 700);
     } catch (e) { apiError(e); }
   }
 
@@ -1557,7 +1564,7 @@
     try {
       var r = await Api.registrarPago({ id_curso: curso.id, metodo_pago: metodo, referencia: data.referencia });
       mostrarToast(r.mensaje || 'Pago registrado. Curso desbloqueado.', 'success');
-      setTimeout(function () { window.location.reload(); }, 900);
+      setTimeout(function () { window.location.href = (typeof destinoCurso !== 'undefined' ? destinoCurso : ((REPRODUCTORES_CURSO[idCurso] || [])[0] || 'reproducirCurso.html')) + '?id_curso=' + (typeof curso !== 'undefined' ? curso.id : idCurso); }, 700);
     } catch (e) { apiError(e); }
   }
 
