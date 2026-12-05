@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Helpers\Response;
 use App\Helpers\Upload;
+use App\Core\Config;
 use App\Core\HttpException;
 use App\Models\Usuario;
 
@@ -30,7 +31,7 @@ final class PerfilController
         // Forzar la ruta absoluta correcta incluyendo public/uploads
         if (!empty($usuario['foto_perfil'])) {
             $nombreArchivo = basename(trim($usuario['foto_perfil']));
-            $usuario['foto_perfil'] = '/whiteart/PRIMER AVANCE/public/uploads/perfiles/' . $nombreArchivo;
+            $usuario['foto_perfil'] = rtrim(Config::get('uploads.url'), '/') . '/perfiles/' . $nombreArchivo;
         }
 
         return Response::ok(['usuario' => $usuario]);
@@ -78,7 +79,7 @@ final class PerfilController
             $urlFoto = $subida['url'] ?? '';
             if ($urlFoto) {
                 $nombreArchivo = basename(trim($urlFoto));
-                $urlFoto = '/whiteart/PRIMER AVANCE/public/uploads/perfiles/' . $nombreArchivo;
+                $urlFoto = rtrim(Config::get('uploads.url'), '/') . '/perfiles/' . $nombreArchivo;
             }
             
             $datos['foto_perfil'] = $urlFoto;

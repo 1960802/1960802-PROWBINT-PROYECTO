@@ -477,7 +477,7 @@
         const idNivel = 1; // ID del nivel actual (Nivel 1: Lineart)
 
         try {
-          await fetch('index.php?route=api/cursos/completar', {
+          await fetch('api/cursos/completar', {
              method: 'POST',
              headers: { 'Content-Type': 'application/json' },
              body: JSON.stringify({ id_curso: idCurso, id_nivel: idNivel })

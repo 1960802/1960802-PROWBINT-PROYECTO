@@ -16,6 +16,7 @@ require_once dirname(__DIR__) . '/app/Helpers/Upload.php';
 require_once dirname(__DIR__) . '/app/Models/Usuario.php';
 require_once dirname(__DIR__) . '/app/Models/Publicacion.php';
 require_once dirname(__DIR__) . '/app/Models/Categoria.php';
+require_once dirname(__DIR__) . '/app/Models/Curso.php';
 
 require_once dirname(__DIR__) . '/app/Controllers/AuthController.php';
 require_once dirname(__DIR__) . '/app/Controllers/PerfilController.php';
@@ -86,20 +87,30 @@ $router->get('categorias', [CategoriaController::class, 'listar']);
 $router->post('paypal/crear-orden',  [PayPalController::class, 'crearOrden'],  [new AuthMiddleware()]);
 $router->post('paypal/capturar',     [PayPalController::class, 'capturarOrden'], [new AuthMiddleware()]);
 
-// --- Rutas de cursos sin middleware restrictivo para permitir la carga correcta ---
-$router->get('api/cursos/kardex', [CursoController::class, 'obtenerKardex']);
-$router->post('api/cursos/completar', [CursoController::class, 'guardarProgreso']);
+// --- Cursos (requieren sesion activa) ---
+$router->get('cursos/kardex',      [CursoController::class, 'obtenerKardex'],  [new AuthMiddleware()]);
+$router->post('cursos/completar',  [CursoController::class, 'guardarProgreso'], [new AuthMiddleware()]);
 
 $router->get('admin/usuarios',       [AdminController::class, 'usuarios'],        [new AuthMiddleware(['administrador'])]);
 $router->post('admin/usuarios/bloquear', [AdminController::class, 'bloquear'],   [new AuthMiddleware(['administrador'])]);
 $router->post('admin/categorias',   [AdminController::class, 'crearCategoria'], [new AuthMiddleware(['administrador'])]);
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$uri    = $_SERVER['REQUEST_URI'] ?? '/';
 
-$scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
-if ($scriptName !== '' && strpos($uri, $scriptName) === 0) {
-    $uri = substr($uri, strlen($scriptName));
+// Soporta dos formas de llamar la API:
+//  1) http://host/.../api/auth/login        (reescritura .htaccess)
+//  2) http://host/.../api/index.php?route=auth/login
+$routeParam = trim((string) ($_GET['route'] ?? ''));
+
+if ($routeParam !== '') {
+    $uri = $routeParam;
+} else {
+    $uri = $_SERVER['REQUEST_URI'] ?? '/';
+
+    $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+    if ($scriptName !== '' && strpos($uri, $scriptName) === 0) {
+        $uri = substr($uri, strlen($scriptName));
+    }
 }
 
 try {

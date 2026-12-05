@@ -7,6 +7,11 @@
 
 use App\Core\Env;
 
+// Ruta base del proyecto (sirve para construir URLs de archivos subidos).
+$scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+$basePath   = rtrim(dirname(dirname($scriptName)), '/');
+$uploadsUrl = ($basePath === '' || $basePath === '/' ? '' : $basePath) . '/public/uploads';
+
 return [
     'app' => [
         'name'    => Env::get('APP_NAME', 'WhiteArt'),
@@ -48,7 +53,7 @@ return [
     'uploads' => [
         'max_mb'   => (int) Env::get('UPLOAD_MAX_MB', '5'),
         'path'     => dirname(__DIR__) . '/public/uploads',
-        'url'      => '/uploads',
+        'url'      => $uploadsUrl,
         'tipos'    => ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
     ],
 ];

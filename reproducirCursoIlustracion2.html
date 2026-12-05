@@ -555,10 +555,10 @@
         const idNivel = 2; // ID del nivel 2 (Coloreado y Renderizado)
 
         try {
-          await fetch('/whiteart/PRIMER%20AVANCE/index.php?route=api/cursos/completar', {
+          await fetch('api/cursos/completar', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id_curso: 1, id_nivel: 1 })
+            body: JSON.stringify({ id_curso: idCurso, id_nivel: idNivel })
           });
         } catch (error) {
           console.error('Error al guardar el progreso del curso 2:', error);

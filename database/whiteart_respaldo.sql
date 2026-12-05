@@ -1,90 +1,121 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1
--- https://www.phpmyadmin.net/
+-- MariaDB dump 10.19  Distrib 10.4.32-MariaDB, for Win64 (AMD64)
 --
--- Servidor: 127.0.0.1
--- Tiempo de generación: 05-12-2026 a las 15:02:16
--- Versión del servidor: 10.4.32-MariaDB
--- Versión de PHP: 8.2.12
-
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
-SET time_zone = "+00:00";
-
+-- Host: localhost    Database: whiteart
+-- ------------------------------------------------------
+-- Server version	10.4.32-MariaDB
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
 /*!40101 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
--- Base de datos: `whiteart`
+-- Table structure for table `categorias`
 --
 
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `categorias`
---
-
+DROP TABLE IF EXISTS `categorias`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `categorias` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `nombre` varchar(100) NOT NULL,
   `descripcion` varchar(255) DEFAULT NULL,
   `activo` tinyint(1) NOT NULL DEFAULT 1,
-  `fecha_creacion` datetime NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `fecha_creacion` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `nombre` (`nombre`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Volcado de datos para la tabla `categorias`
+-- Dumping data for table `categorias`
 --
 
-INSERT INTO `categorias` (`id`, `nombre`, `descripcion`, `activo`, `fecha_creacion`) VALUES
-(1, 'Arte Digital', 'Ilustraciones y arte con herramientas digitales', 1, '2026-10-24 06:03:41'),
-(2, 'Fotografia', 'Fotografias y retratos', 1, '2026-10-24 06:03:41'),
-(3, 'Poesia', 'Textos y poesia', 1, '2026-10-24 06:03:41'),
-(4, 'Animacion', 'Animaciones 2D/3D', 1, '2026-10-24 06:03:41'),
-(5, 'Tradicional', NULL, 1, '2026-12-05 02:11:09');
-
--- --------------------------------------------------------
+LOCK TABLES `categorias` WRITE;
+/*!40000 ALTER TABLE `categorias` DISABLE KEYS */;
+INSERT INTO `categorias` VALUES (1,'Arte Digital','Ilustraciones y arte con herramientas digitales',1,'2026-10-24 06:03:41'),(2,'Fotografia','Fotografias y retratos',1,'2026-10-24 06:03:41'),(3,'Poesia','Textos y poesia',1,'2026-10-24 06:03:41'),(4,'Animacion','Animaciones 2D/3D',1,'2026-10-24 06:03:41'),(5,'Tradicional',NULL,1,'2026-12-05 02:11:09');
+/*!40000 ALTER TABLE `categorias` ENABLE KEYS */;
+UNLOCK TABLES;
 
 --
--- Estructura de tabla para la tabla `certificados`
+-- Table structure for table `certificados`
 --
 
+DROP TABLE IF EXISTS `certificados`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `certificados` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `id_estudiante` int(11) NOT NULL,
   `id_curso` int(11) NOT NULL,
   `fecha_terminacion` datetime DEFAULT current_timestamp(),
-  `codigo_certificado` varchar(100) NOT NULL
+  `codigo_certificado` varchar(100) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `codigo_certificado` (`codigo_certificado`),
+  KEY `id_estudiante` (`id_estudiante`),
+  KEY `id_curso` (`id_curso`),
+  CONSTRAINT `certificados_ibfk_1` FOREIGN KEY (`id_estudiante`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `certificados_ibfk_2` FOREIGN KEY (`id_curso`) REFERENCES `cursos` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
+/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Estructura de tabla para la tabla `comentarios`
+-- Dumping data for table `certificados`
 --
 
+LOCK TABLES `certificados` WRITE;
+/*!40000 ALTER TABLE `certificados` DISABLE KEYS */;
+/*!40000 ALTER TABLE `certificados` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `comentarios`
+--
+
+DROP TABLE IF EXISTS `comentarios`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `comentarios` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `id_curso` int(11) NOT NULL,
   `id_usuario` int(11) NOT NULL,
   `calificacion` int(11) NOT NULL,
   `comentario` text NOT NULL,
   `fecha_creacion` datetime DEFAULT current_timestamp(),
   `eliminado` tinyint(1) DEFAULT 0,
-  `causa_eliminacion` text DEFAULT NULL
+  `causa_eliminacion` text DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `id_curso` (`id_curso`),
+  KEY `id_usuario` (`id_usuario`),
+  CONSTRAINT `comentarios_ibfk_1` FOREIGN KEY (`id_curso`) REFERENCES `cursos` (`id`),
+  CONSTRAINT `comentarios_ibfk_2` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
+/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Estructura de tabla para la tabla `compras`
+-- Dumping data for table `comentarios`
 --
 
+LOCK TABLES `comentarios` WRITE;
+/*!40000 ALTER TABLE `comentarios` DISABLE KEYS */;
+/*!40000 ALTER TABLE `comentarios` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `compras`
+--
+
+DROP TABLE IF EXISTS `compras`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `compras` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `usuario_id` int(11) NOT NULL,
   `paypal_order_id` varchar(100) NOT NULL,
   `monto` decimal(10,2) NOT NULL,
@@ -92,17 +123,32 @@ CREATE TABLE `compras` (
   `estado` enum('CREATED','COMPLETED','CANCELED','FAILED') NOT NULL DEFAULT 'CREATED',
   `datos_respuesta` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`datos_respuesta`)),
   `fecha_creacion` datetime NOT NULL DEFAULT current_timestamp(),
-  `fecha_actualizacion` datetime DEFAULT NULL ON UPDATE current_timestamp()
+  `fecha_actualizacion` datetime DEFAULT NULL ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_paypal_order` (`paypal_order_id`),
+  KEY `fk_compra_usuario` (`usuario_id`),
+  CONSTRAINT `fk_compra_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
+/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Estructura de tabla para la tabla `cursos`
+-- Dumping data for table `compras`
 --
 
+LOCK TABLES `compras` WRITE;
+/*!40000 ALTER TABLE `compras` DISABLE KEYS */;
+/*!40000 ALTER TABLE `compras` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `cursos`
+--
+
+DROP TABLE IF EXISTS `cursos`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `cursos` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `id_instructor` int(11) NOT NULL,
   `id_categoria` int(11) NOT NULL,
   `titulo` varchar(150) NOT NULL,
@@ -111,28 +157,34 @@ CREATE TABLE `cursos` (
   `num_niveles` int(11) NOT NULL,
   `imagen` varchar(255) DEFAULT NULL,
   `activo` tinyint(1) DEFAULT 1,
-  `fecha_creacion` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `fecha_creacion` datetime DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `id_instructor` (`id_instructor`),
+  KEY `id_categoria` (`id_categoria`),
+  CONSTRAINT `cursos_ibfk_1` FOREIGN KEY (`id_instructor`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `cursos_ibfk_2` FOREIGN KEY (`id_categoria`) REFERENCES `categorias` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Volcado de datos para la tabla `cursos`
+-- Dumping data for table `cursos`
 --
 
-INSERT INTO `cursos` (`id`, `id_instructor`, `id_categoria`, `titulo`, `descripcion`, `costo_total`, `num_niveles`, `imagen`, `activo`, `fecha_creacion`) VALUES
-(1, 3, 1, 'Curso de Ilustración Digital', 'Técnicas de color, renderizado y Lineart', 250.00, 2, NULL, 1, '2026-12-05 06:36:41'),
-(2, 2, 2, 'Curso Animación 2D y 3D', 'Fundamentos, Storyboard, Modelado y Rigging', 100.00, 2, NULL, 1, '2026-12-05 06:36:41'),
-(3, 4, 3, 'Curso de Fotografía Urbana', 'Composición y Luz Natural', 200.00, 2, NULL, 1, '2026-12-05 06:36:41'),
-(4, 5, 4, 'Curso de Poesía y Creación Literaria', 'Versos, métrica y composición literaria', 180.00, 2, NULL, 1, '2026-12-05 06:36:41'),
-(5, 6, 5, 'Curso de Pintura Acrílica y Óleo', 'Texturas y manejo de óleo en el lienzo', 220.00, 2, NULL, 1, '2026-12-05 06:36:41');
-
--- --------------------------------------------------------
+LOCK TABLES `cursos` WRITE;
+/*!40000 ALTER TABLE `cursos` DISABLE KEYS */;
+INSERT INTO `cursos` VALUES (1,3,1,'Curso de Ilustración Digital','Técnicas de color, renderizado y Lineart',250.00,2,NULL,1,'2026-12-05 06:36:41'),(2,2,2,'Curso Animación 2D y 3D','Fundamentos, Storyboard, Modelado y Rigging',100.00,2,NULL,1,'2026-12-05 06:36:41'),(3,4,3,'Curso de Fotografía Urbana','Composición y Luz Natural',200.00,2,NULL,1,'2026-12-05 06:36:41'),(4,5,4,'Curso de Poesía y Creación Literaria','Versos, métrica y composición literaria',180.00,2,NULL,1,'2026-12-05 06:36:41'),(5,6,5,'Curso de Pintura Acrílica y Óleo','Texturas y manejo de óleo en el lienzo',220.00,2,NULL,1,'2026-12-05 06:36:41');
+/*!40000 ALTER TABLE `cursos` ENABLE KEYS */;
+UNLOCK TABLES;
 
 --
--- Estructura de tabla para la tabla `inscripciones`
+-- Table structure for table `inscripciones`
 --
 
+DROP TABLE IF EXISTS `inscripciones`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `inscripciones` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `id_estudiante` int(11) NOT NULL,
   `id_curso` int(11) NOT NULL,
   `fecha_inscripcion` datetime DEFAULT current_timestamp(),
@@ -140,32 +192,66 @@ CREATE TABLE `inscripciones` (
   `estado` enum('completo','incompleto') DEFAULT 'incompleto',
   `nivel_actual` int(11) DEFAULT 1,
   `progreso` int(11) DEFAULT 0,
-  `calificacion` decimal(4,2) DEFAULT NULL
+  `calificacion` decimal(4,2) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `id_estudiante` (`id_estudiante`),
+  KEY `id_curso` (`id_curso`),
+  CONSTRAINT `inscripciones_ibfk_1` FOREIGN KEY (`id_estudiante`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `inscripciones_ibfk_2` FOREIGN KEY (`id_curso`) REFERENCES `cursos` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
+/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Estructura de tabla para la tabla `mensajes`
+-- Dumping data for table `inscripciones`
 --
 
+LOCK TABLES `inscripciones` WRITE;
+/*!40000 ALTER TABLE `inscripciones` DISABLE KEYS */;
+/*!40000 ALTER TABLE `inscripciones` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `mensajes`
+--
+
+DROP TABLE IF EXISTS `mensajes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `mensajes` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `id_remitente` int(11) NOT NULL,
   `id_destinatario` int(11) NOT NULL,
   `id_curso` int(11) NOT NULL,
   `mensaje` text NOT NULL,
-  `fecha_envio` datetime DEFAULT current_timestamp()
+  `fecha_envio` datetime DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `id_remitente` (`id_remitente`),
+  KEY `id_destinatario` (`id_destinatario`),
+  KEY `id_curso` (`id_curso`),
+  CONSTRAINT `mensajes_ibfk_1` FOREIGN KEY (`id_remitente`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `mensajes_ibfk_2` FOREIGN KEY (`id_destinatario`) REFERENCES `usuarios` (`id`),
+  CONSTRAINT `mensajes_ibfk_3` FOREIGN KEY (`id_curso`) REFERENCES `cursos` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
+/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Estructura de tabla para la tabla `niveles_curso`
+-- Dumping data for table `mensajes`
 --
 
+LOCK TABLES `mensajes` WRITE;
+/*!40000 ALTER TABLE `mensajes` DISABLE KEYS */;
+/*!40000 ALTER TABLE `mensajes` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `niveles_curso`
+--
+
+DROP TABLE IF EXISTS `niveles_curso`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `niveles_curso` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `id_curso` int(11) NOT NULL,
   `numero_nivel` int(11) NOT NULL,
   `titulo` varchar(150) NOT NULL,
@@ -173,47 +259,62 @@ CREATE TABLE `niveles_curso` (
   `archivo_pdf` varchar(255) DEFAULT NULL,
   `link_externo` varchar(255) DEFAULT NULL,
   `imagen` varchar(255) DEFAULT NULL,
-  `video_url` varchar(255) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `video_url` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `id_curso` (`id_curso`),
+  CONSTRAINT `niveles_curso_ibfk_1` FOREIGN KEY (`id_curso`) REFERENCES `cursos` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Volcado de datos para la tabla `niveles_curso`
+-- Dumping data for table `niveles_curso`
 --
 
-INSERT INTO `niveles_curso` (`id`, `id_curso`, `numero_nivel`, `titulo`, `contenido_texto`, `archivo_pdf`, `link_externo`, `imagen`, `video_url`) VALUES
-(1, 1, 1, 'Nivel 1: Lineart', 'Boceto inicial y trazos generales', NULL, NULL, NULL, NULL),
-(2, 1, 2, 'Nivel 2: Coloreado', 'Color base, piel y maquillaje digital', NULL, NULL, NULL, NULL),
-(3, 2, 1, 'Nivel 1: Animación 2D', 'Fundamentos y storyboard', NULL, NULL, NULL, NULL),
-(4, 2, 2, 'Nivel 2: Animación 3D', 'Modelado y rigging en 3D', NULL, NULL, NULL, NULL),
-(5, 3, 1, 'Nivel 1: Fundamentos de Fotografía', 'Manejo de cámara y composición', NULL, NULL, NULL, NULL),
-(6, 3, 2, 'Nivel 2: Edición y Avanzado', 'Iluminación nocturna y edición', NULL, NULL, NULL, NULL),
-(7, 4, 1, 'Nivel 1: Poesía y Ritmo', 'Estructura y métrica poética', NULL, NULL, NULL, NULL),
-(8, 4, 2, 'Nivel 2: Creación Literaria Avanzada', 'Estilos literarios y metáforas', NULL, NULL, NULL, NULL),
-(9, 5, 1, 'Nivel 1: Pintura Acrílica', 'Fundamentos de acrílico y mezcla', NULL, NULL, NULL, NULL),
-(10, 5, 2, 'Nivel 2: Técnicas Avanzadas de Óleo', 'Capas, texturas y óleo avanzado', NULL, NULL, NULL, NULL);
-
--- --------------------------------------------------------
+LOCK TABLES `niveles_curso` WRITE;
+/*!40000 ALTER TABLE `niveles_curso` DISABLE KEYS */;
+INSERT INTO `niveles_curso` VALUES (1,1,1,'Nivel 1: Lineart','Boceto inicial y trazos generales',NULL,NULL,NULL,NULL),(2,1,2,'Nivel 2: Coloreado','Color base, piel y maquillaje digital',NULL,NULL,NULL,NULL),(3,2,1,'Nivel 1: Animación 2D','Fundamentos y storyboard',NULL,NULL,NULL,NULL),(4,2,2,'Nivel 2: Animación 3D','Modelado y rigging en 3D',NULL,NULL,NULL,NULL),(5,3,1,'Nivel 1: Fundamentos de Fotografía','Manejo de cámara y composición',NULL,NULL,NULL,NULL),(6,3,2,'Nivel 2: Edición y Avanzado','Iluminación nocturna y edición',NULL,NULL,NULL,NULL),(7,4,1,'Nivel 1: Poesía y Ritmo','Estructura y métrica poética',NULL,NULL,NULL,NULL),(8,4,2,'Nivel 2: Creación Literaria Avanzada','Estilos literarios y metáforas',NULL,NULL,NULL,NULL),(9,5,1,'Nivel 1: Pintura Acrílica','Fundamentos de acrílico y mezcla',NULL,NULL,NULL,NULL),(10,5,2,'Nivel 2: Técnicas Avanzadas de Óleo','Capas, texturas y óleo avanzado',NULL,NULL,NULL,NULL);
+/*!40000 ALTER TABLE `niveles_curso` ENABLE KEYS */;
+UNLOCK TABLES;
 
 --
--- Estructura de tabla para la tabla `progreso_niveles`
+-- Table structure for table `progreso_niveles`
 --
 
+DROP TABLE IF EXISTS `progreso_niveles`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `progreso_niveles` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `id_inscripcion` int(11) NOT NULL,
   `id_nivel` int(11) NOT NULL,
   `completado` tinyint(1) DEFAULT 0,
-  `fecha_completado` datetime DEFAULT NULL
+  `fecha_completado` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `id_inscripcion` (`id_inscripcion`),
+  KEY `id_nivel` (`id_nivel`),
+  CONSTRAINT `progreso_niveles_ibfk_1` FOREIGN KEY (`id_inscripcion`) REFERENCES `inscripciones` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `progreso_niveles_ibfk_2` FOREIGN KEY (`id_nivel`) REFERENCES `niveles_curso` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
+/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Estructura de tabla para la tabla `publicaciones`
+-- Dumping data for table `progreso_niveles`
 --
 
+LOCK TABLES `progreso_niveles` WRITE;
+/*!40000 ALTER TABLE `progreso_niveles` DISABLE KEYS */;
+/*!40000 ALTER TABLE `progreso_niveles` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `publicaciones`
+--
+
+DROP TABLE IF EXISTS `publicaciones`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `publicaciones` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `usuario_id` int(11) NOT NULL,
   `categoria_id` int(11) DEFAULT NULL,
   `titulo` varchar(150) NOT NULL,
@@ -221,17 +322,35 @@ CREATE TABLE `publicaciones` (
   `ruta_imagen` varchar(255) DEFAULT NULL,
   `ruta_video` varchar(255) DEFAULT NULL,
   `es_publico` tinyint(1) NOT NULL DEFAULT 1,
-  `fecha_creacion` datetime NOT NULL DEFAULT current_timestamp()
+  `fecha_creacion` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `fk_pub_usuario` (`usuario_id`),
+  KEY `fk_pub_categoria` (`categoria_id`),
+  KEY `idx_pub_fecha` (`fecha_creacion`),
+  KEY `idx_pub_publico` (`es_publico`),
+  CONSTRAINT `fk_pub_categoria` FOREIGN KEY (`categoria_id`) REFERENCES `categorias` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_pub_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
+/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Estructura de tabla para la tabla `usuarios`
+-- Dumping data for table `publicaciones`
 --
 
+LOCK TABLES `publicaciones` WRITE;
+/*!40000 ALTER TABLE `publicaciones` DISABLE KEYS */;
+/*!40000 ALTER TABLE `publicaciones` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `usuarios`
+--
+
+DROP TABLE IF EXISTS `usuarios`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `usuarios` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `nombre` varchar(80) NOT NULL,
   `apellido` varchar(80) NOT NULL,
   `email` varchar(150) NOT NULL,
@@ -242,254 +361,35 @@ CREATE TABLE `usuarios` (
   `activo` tinyint(1) NOT NULL DEFAULT 1,
   `intentos_fallidos` int(11) NOT NULL DEFAULT 0,
   `bloqueado_hasta` datetime DEFAULT NULL,
-  `fecha_registro` datetime NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `fecha_registro` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `email` (`email`),
+  KEY `idx_usuarios_email` (`email`),
+  KEY `idx_usuarios_rol` (`rol`)
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Volcado de datos para la tabla `usuarios`
+-- Dumping data for table `usuarios`
 --
 
-INSERT INTO `usuarios` (`id`, `nombre`, `apellido`, `email`, `password_hash`, `rol`, `foto_perfil`, `biografia`, `activo`, `intentos_fallidos`, `bloqueado_hasta`, `fecha_registro`) VALUES
-(1, 'Admin', 'WhiteArt', 'admin@whiteart.test', '$2y$10$0i1xzV1EsM8LC/Z0UPTfauqxvTAk6JwqysRKEHbiOqkZnevIHtKTi', 'administrador', NULL, NULL, 1, 0, NULL, '2026-10-24 06:03:41'),
-(2, 'Mateo', 'Morales', 'mateo.morales@whiteart.com', '$2y$10$0i1xzV1EsM8LC/Z0UPTfauqxvTAk6JwqysRKEHbiOqkZnevIHtKTi', 'instructor', NULL, NULL, 1, 0, NULL, '2026-10-24 06:07:50'),
-(3, 'Valeria', 'Garza Treviño', 'Valeria.Garza@whiteart.com', '$2y$10$0i1xzV1EsM8LC/Z0UPTfauqxvTAk6JwqysRKEHbiOqkZnevIHtKTi', 'instructor', NULL, NULL, 1, 3, '2026-10-24 10:01:27', '2026-10-24 06:07:50'),
-(4, 'Ximena ', 'Rangel Solis', 'Ximena_Rangel@whiteart.com', '$2y$10$0i1xzV1EsM8LC/Z0UPTfauqxvTAk6JwqysRKEHbiOqkZnevIHtKTi', 'instructor', NULL, NULL, 1, 3, '2026-10-24 10:04:10', '2026-10-24 06:07:50'),
-(5, 'Damián Garza', 'Elizondo', 'damian.garza@whiteart.test', '$2y$10$01xZv1EsM8LC/Z0UPTfauqVTaK6JwqySRKEHbiOgk.', 'instructor', NULL, NULL, 1, 0, NULL, '2026-12-05 06:10:57'),
-(6, 'Sofía Alanís', 'Garza', 'sofia.alanis@whiteart.test', '$2y$10$01xZv1EsM8LC/Z0UPTfauqVTaK6JwqySRKEHbiOgk.', 'instructor', NULL, NULL, 1, 0, NULL, '2026-12-05 06:10:57'),
-(7, 'Angel', 'Jimenez', 'angel13@gmail.com', '$2y$10$K3znBKGrXGnqp9QF24Znv.XOxxKzKRgkRwDKQnQKb9jor/pisX9pe', 'estudiante', '/whiteart/PRIMER AVANCE/public/uploads/perfiles/9bfcc904c0d5fcfe218979cbe3b9fbc1.jpg', 'hola', 1, 0, NULL, '2026-12-02 06:39:56');
+LOCK TABLES `usuarios` WRITE;
+/*!40000 ALTER TABLE `usuarios` DISABLE KEYS */;
+INSERT INTO `usuarios` VALUES (1,'Admin','WhiteArt','admin@whiteart.test','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','administrador',NULL,NULL,1,0,NULL,'2026-10-24 06:03:41'),(2,'Mateo','Morales','mateo.morales@whiteart.com','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','instructor',NULL,NULL,1,0,NULL,'2026-10-24 06:07:50'),(3,'Valeria','Garza Treviño','Valeria.Garza@whiteart.com','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','instructor',NULL,NULL,1,0,NULL,'2026-10-24 06:07:50'),(4,'Ximena ','Rangel Solis','Ximena_Rangel@whiteart.com','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','instructor',NULL,NULL,1,0,NULL,'2026-10-24 06:07:50'),(5,'Damián Garza','Elizondo','damian.garza@whiteart.test','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','instructor',NULL,NULL,1,0,NULL,'2026-12-05 06:10:57'),(6,'Sofía Alanís','Garza','sofia.alanis@whiteart.test','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','instructor',NULL,NULL,1,0,NULL,'2026-12-05 06:10:57'),(7,'Angel','Jimenez','angel13@gmail.com','$2y$10$EzTms6m5fmYyt/9lpNr6WOKvxw94xDXU0OTqdCXP4MCQh/aGv/ZPS','estudiante','/whiteart/PRIMER AVANCE/public/uploads/perfiles/9bfcc904c0d5fcfe218979cbe3b9fbc1.jpg','hola',1,0,NULL,'2026-12-02 06:39:56');
+/*!40000 ALTER TABLE `usuarios` ENABLE KEYS */;
+UNLOCK TABLES;
 
 --
--- Índices para tablas volcadas
+-- Dumping routines for database 'whiteart'
 --
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
---
--- Indices de la tabla `categorias`
---
-ALTER TABLE `categorias`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `nombre` (`nombre`);
-
---
--- Indices de la tabla `certificados`
---
-ALTER TABLE `certificados`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `codigo_certificado` (`codigo_certificado`),
-  ADD KEY `id_estudiante` (`id_estudiante`),
-  ADD KEY `id_curso` (`id_curso`);
-
---
--- Indices de la tabla `comentarios`
---
-ALTER TABLE `comentarios`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_curso` (`id_curso`),
-  ADD KEY `id_usuario` (`id_usuario`);
-
---
--- Indices de la tabla `compras`
---
-ALTER TABLE `compras`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `uq_paypal_order` (`paypal_order_id`),
-  ADD KEY `fk_compra_usuario` (`usuario_id`);
-
---
--- Indices de la tabla `cursos`
---
-ALTER TABLE `cursos`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_instructor` (`id_instructor`),
-  ADD KEY `id_categoria` (`id_categoria`);
-
---
--- Indices de la tabla `inscripciones`
---
-ALTER TABLE `inscripciones`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_estudiante` (`id_estudiante`),
-  ADD KEY `id_curso` (`id_curso`);
-
---
--- Indices de la tabla `mensajes`
---
-ALTER TABLE `mensajes`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_remitente` (`id_remitente`),
-  ADD KEY `id_destinatario` (`id_destinatario`),
-  ADD KEY `id_curso` (`id_curso`);
-
---
--- Indices de la tabla `niveles_curso`
---
-ALTER TABLE `niveles_curso`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_curso` (`id_curso`);
-
---
--- Indices de la tabla `progreso_niveles`
---
-ALTER TABLE `progreso_niveles`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `id_inscripcion` (`id_inscripcion`),
-  ADD KEY `id_nivel` (`id_nivel`);
-
---
--- Indices de la tabla `publicaciones`
---
-ALTER TABLE `publicaciones`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `fk_pub_usuario` (`usuario_id`),
-  ADD KEY `fk_pub_categoria` (`categoria_id`),
-  ADD KEY `idx_pub_fecha` (`fecha_creacion`),
-  ADD KEY `idx_pub_publico` (`es_publico`);
-
---
--- Indices de la tabla `usuarios`
---
-ALTER TABLE `usuarios`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `email` (`email`),
-  ADD KEY `idx_usuarios_email` (`email`),
-  ADD KEY `idx_usuarios_rol` (`rol`);
-
---
--- AUTO_INCREMENT de las tablas volcadas
---
-
---
--- AUTO_INCREMENT de la tabla `categorias`
---
-ALTER TABLE `categorias`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
-
---
--- AUTO_INCREMENT de la tabla `certificados`
---
-ALTER TABLE `certificados`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `comentarios`
---
-ALTER TABLE `comentarios`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `compras`
---
-ALTER TABLE `compras`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `cursos`
---
-ALTER TABLE `cursos`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
-
---
--- AUTO_INCREMENT de la tabla `inscripciones`
---
-ALTER TABLE `inscripciones`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `mensajes`
---
-ALTER TABLE `mensajes`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `niveles_curso`
---
-ALTER TABLE `niveles_curso`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
-
---
--- AUTO_INCREMENT de la tabla `progreso_niveles`
---
-ALTER TABLE `progreso_niveles`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `publicaciones`
---
-ALTER TABLE `publicaciones`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `usuarios`
---
-ALTER TABLE `usuarios`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
-
---
--- Restricciones para tablas volcadas
---
-
---
--- Filtros para la tabla `certificados`
---
-ALTER TABLE `certificados`
-  ADD CONSTRAINT `certificados_ibfk_1` FOREIGN KEY (`id_estudiante`) REFERENCES `usuarios` (`id`),
-  ADD CONSTRAINT `certificados_ibfk_2` FOREIGN KEY (`id_curso`) REFERENCES `cursos` (`id`);
-
---
--- Filtros para la tabla `comentarios`
---
-ALTER TABLE `comentarios`
-  ADD CONSTRAINT `comentarios_ibfk_1` FOREIGN KEY (`id_curso`) REFERENCES `cursos` (`id`),
-  ADD CONSTRAINT `comentarios_ibfk_2` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id`);
-
---
--- Filtros para la tabla `compras`
---
-ALTER TABLE `compras`
-  ADD CONSTRAINT `fk_compra_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE;
-
---
--- Filtros para la tabla `cursos`
---
-ALTER TABLE `cursos`
-  ADD CONSTRAINT `cursos_ibfk_1` FOREIGN KEY (`id_instructor`) REFERENCES `usuarios` (`id`),
-  ADD CONSTRAINT `cursos_ibfk_2` FOREIGN KEY (`id_categoria`) REFERENCES `categorias` (`id`);
-
---
--- Filtros para la tabla `inscripciones`
---
-ALTER TABLE `inscripciones`
-  ADD CONSTRAINT `inscripciones_ibfk_1` FOREIGN KEY (`id_estudiante`) REFERENCES `usuarios` (`id`),
-  ADD CONSTRAINT `inscripciones_ibfk_2` FOREIGN KEY (`id_curso`) REFERENCES `cursos` (`id`);
-
---
--- Filtros para la tabla `mensajes`
---
-ALTER TABLE `mensajes`
-  ADD CONSTRAINT `mensajes_ibfk_1` FOREIGN KEY (`id_remitente`) REFERENCES `usuarios` (`id`),
-  ADD CONSTRAINT `mensajes_ibfk_2` FOREIGN KEY (`id_destinatario`) REFERENCES `usuarios` (`id`),
-  ADD CONSTRAINT `mensajes_ibfk_3` FOREIGN KEY (`id_curso`) REFERENCES `cursos` (`id`);
-
---
--- Filtros para la tabla `niveles_curso`
---
-ALTER TABLE `niveles_curso`
-  ADD CONSTRAINT `niveles_curso_ibfk_1` FOREIGN KEY (`id_curso`) REFERENCES `cursos` (`id`) ON DELETE CASCADE;
-
---
--- Filtros para la tabla `progreso_niveles`
---
-ALTER TABLE `progreso_niveles`
-  ADD CONSTRAINT `progreso_niveles_ibfk_1` FOREIGN KEY (`id_inscripcion`) REFERENCES `inscripciones` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `progreso_niveles_ibfk_2` FOREIGN KEY (`id_nivel`) REFERENCES `niveles_curso` (`id`) ON DELETE CASCADE;
-
---
--- Filtros para la tabla `publicaciones`
---
-ALTER TABLE `publicaciones`
-  ADD CONSTRAINT `fk_pub_categoria` FOREIGN KEY (`categoria_id`) REFERENCES `categorias` (`id`) ON DELETE SET NULL,
-  ADD CONSTRAINT `fk_pub_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE;
-COMMIT;
-
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2026-12-05 12:19:02

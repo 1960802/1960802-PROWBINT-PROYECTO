@@ -16,14 +16,23 @@ final class AuthController
             session_start();
         }
 
-        // Capturar datos enviados por FormData ($_POST)
-        $nombre = trim($_POST['nombre'] ?? '');
-        $apellido = trim($_POST['apellido'] ?? '');
-        $email = trim($_POST['email'] ?? '');
-        $password = $_POST['password'] ?? '';
-        $password_confirmacion = $_POST['password_confirmacion'] ?? '';
-        $fecha_nacimiento = $_POST['fecha_nacimiento'] ?? '';
-        $usuario = trim($_POST['usuario'] ?? '');
+        // Capturar datos enviados por FormData ($_POST) o por JSON (raw body).
+        $input = $_POST;
+
+        if (empty($input)) {
+            $json = json_decode(file_get_contents('php://input'), true);
+            if (is_array($json)) {
+                $input = $json;
+            }
+        }
+
+        $nombre = trim($input['nombre'] ?? '');
+        $apellido = trim($input['apellido'] ?? '');
+        $email = trim($input['email'] ?? '');
+        $password = $input['password'] ?? '';
+        $password_confirmacion = $input['password_confirmacion'] ?? '';
+        $fecha_nacimiento = $input['fecha_nacimiento'] ?? '';
+        $usuario = trim($input['usuario'] ?? '');
 
         $datosValidar = [
             'nombre'                => $nombre,

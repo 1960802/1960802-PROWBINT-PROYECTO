@@ -18,7 +18,7 @@ final class PayPalService
         $this->base         = $mode === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
         $this->clientId     = Config::get('paypal.client_id');
         $this->clientSecret = Config::get('paypal.client_secret');
-        $this->demo         = Config::bool('paypal.demo', true);
+        $this->demo         = (bool) Config::get('paypal.demo', true);
     }
 
     private function token(): string
@@ -71,19 +71,27 @@ final class PayPalService
 
         $token = $this->token();
 
+        $valor = number_format($total, 2, '.', '');
+
         $body = [
             'intent' => 'CAPTURE',
             'purchase_units' => [
                 [
                     'amount' => [
                         'currency_code' => $moneda,
-                        'value'         => number_format($total, 2, '.', ''),
+                        'value'         => $valor,
+                        'breakdown'     => [
+                            'item_total' => [
+                                'currency_code' => $moneda,
+                                'value'         => $valor,
+                            ],
+                        ],
                     ],
                     'items'  => $items,
                 ],
             ],
             'application_context' => [
-                'return_url' => Config::get('app.url') . '/public/api/paypal/return',
+                'return_url' => Config::get('app.url') . '/pago.html?exito=1',
                 'cancel_url' => Config::get('app.url') . '/pago.html?cancelado=1',
                 'brand_name' => 'WhiteArt',
                 'user_action' => 'PAY_NOW',

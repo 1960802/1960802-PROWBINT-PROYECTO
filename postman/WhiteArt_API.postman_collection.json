@@ -31,9 +31,23 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"juan.perez@test.com\",\n  \"password\": \"Passw0rd!\"\n}"
+							"raw": "{\n  \"email\": \"admin@whiteart.test\",\n  \"password\": \"WhiteArt123!\"\n}"
 						},
 						"url": {"raw": "{{BASE_URL}}/api/auth/login", "host": ["{{BASE_URL}}"], "path": ["api", "auth", "login"]}
+					}
+				},
+				{
+					"name": "Login con Google",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"credential\": \"TOKEN_ID_DE_GOOGLE\"\n}"
+						},
+						"url": {"raw": "{{BASE_URL}}/api/auth/google", "host": ["{{BASE_URL}}"], "path": ["api", "auth", "google"]}
 					}
 				},
 				{
@@ -172,6 +186,32 @@
 			]
 		},
 		{
+			"name": "Cursos (kardex y progreso)",
+			"item": [
+				{
+					"name": "Obtener kardex",
+					"request": {
+						"method": "GET",
+						"url": {"raw": "{{BASE_URL}}/api/cursos/kardex", "host": ["{{BASE_URL}}"], "path": ["api", "cursos", "kardex"]}
+					}
+				},
+				{
+					"name": "Guardar progreso",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id_curso\": 1,\n  \"id_nivel\": 1\n}"
+						},
+						"url": {"raw": "{{BASE_URL}}/api/cursos/completar", "host": ["{{BASE_URL}}"], "path": ["api", "cursos", "completar"]}
+					}
+				}
+			]
+		},
+		{
 			"name": "Admin (solo administrador)",
 			"item": [
 				{
@@ -215,7 +255,7 @@
 	"variable": [
 		{
 			"key": "BASE_URL",
-			"value": "http://localhost:8080",
+			"value": "http://localhost/whiteart/PRIMER%20AVANCE",
 			"type": "string"
 		}
 	]
