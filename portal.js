@@ -1535,7 +1535,7 @@
       if (enlace && enlace.href) { window.location.href = enlace.href; return; }
       var cap = await Api.paypalCapturar(d.id || d.orderID || '', idCurso);
       mostrarToast((cap.data && cap.data.mensaje) || 'Pago de PayPal aprobado.', 'success');
-      setTimeout(function () { window.location.href = (typeof destinoCurso !== 'undefined' ? destinoCurso : ((REPRODUCTORES_CURSO[idCurso] || [])[0] || 'reproducirCurso.html')) + '?id_curso=' + (typeof curso !== 'undefined' ? curso.id : idCurso); }, 700);
+      window.location.href = (typeof destinoCurso !== 'undefined' ? destinoCurso : ((REPRODUCTORES_CURSO[idCurso] || [])[0] || 'reproducirCurso.html')) + '?id_curso=' + (typeof curso !== 'undefined' ? curso.id : idCurso);
     } catch (e) { apiError(e); }
   }
 
@@ -1552,11 +1552,11 @@
       collect: true
     });
     if (!data) return;
-    if (!String(data.referencia || '').trim()) { mostrarToast('La referencia es obligatoria.', 'info'); return; }
+    var referencia = String(data.referencia || '').trim() || ('REF-' + Date.now());
     try {
-      var r = await Api.registrarPago({ id_curso: curso.id, metodo_pago: metodo, referencia: data.referencia });
+      var r = await Api.registrarPago({ id_curso: curso.id, metodo_pago: metodo, referencia: referencia });
       mostrarToast(r.mensaje || 'Pago registrado. Curso desbloqueado.', 'success');
-      setTimeout(function () { window.location.href = (typeof destinoCurso !== 'undefined' ? destinoCurso : ((REPRODUCTORES_CURSO[idCurso] || [])[0] || 'reproducirCurso.html')) + '?id_curso=' + (typeof curso !== 'undefined' ? curso.id : idCurso); }, 700);
+      window.location.href = (typeof destinoCurso !== 'undefined' ? destinoCurso : ((REPRODUCTORES_CURSO[idCurso] || [])[0] || 'reproducirCurso.html')) + '?id_curso=' + (typeof curso !== 'undefined' ? curso.id : idCurso);
     } catch (e) { apiError(e); }
   }
 
